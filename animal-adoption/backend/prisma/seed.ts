@@ -236,9 +236,9 @@ async function main() {
       description: 'Playful Beagle mix with an outstanding nose and an appetite for adventure.',
       requirement: 'Needs secure fencing because she loves to follow scent trails.',
       thumbnailUrl:
-        'https://images.unsplash.com/photo-153715125747-768eb6cf92b2?w=600&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?w=600&auto=format&fit=crop&q=80',
       imageUrls: [
-        'https://images.unsplash.com/photo-153715125747-768eb6cf92b2?w=1000&auto=format&fit=crop&q=80',
+        'https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?w=1000&auto=format&fit=crop&q=80',
       ],
       categoryIds: [1, 4, 6],
       isVaccinated: true,
@@ -335,6 +335,14 @@ async function main() {
   }
 
   console.log(`✓ Seeded ${animals.length} animals with their categories and relations.`)
+  // Explicit-ID inserts do not advance SERIAL sequences; sync them so POST requests get fresh IDs.
+  for (const table of ['Species', 'Category', 'Account', 'Animal']) {
+    await prisma.$executeRawUnsafe(
+      `SELECT setval(pg_get_serial_sequence('"${table}"', 'id'), COALESCE((SELECT MAX(id) FROM "${table}"), 1), true);`,
+    )
+  }
+  console.log('✓ Synced ID sequences.')
+
   console.log('🎉 Full dataset seeding completed successfully!')
 }
 

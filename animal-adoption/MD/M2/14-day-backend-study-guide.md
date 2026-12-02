@@ -1,6 +1,6 @@
-# 14-Day Study Guide & Goal Checklist: Milestone 2 Backend API
+﻿# 14-Day Study Guide & Goal Checklist: Milestone 2 Backend API
 
-> **Schedule:** Nov 11, 2026 – Nov 24, 2026 (6 Days Dev + 1 Day Review per week)
+> **Schedule:** Nov 11, 2026 â€“ Nov 24, 2026 (6 Days Dev + 1 Day Review per week)
 > **Target:** Deliver all Milestone 2 requirements for Paw Finder REST API using **NestJS**, **Prisma ORM**, and **PostgreSQL**.
 > **Reference Architecture:** Follows [`MD/project_guidelines.md`](../project_guidelines.md) and [`MD/M0/m0-project-proposal.md`](../M0/m0-project-proposal.md).
 
@@ -9,17 +9,17 @@
 ## M2 Requirements Checklist Tracker
 
 - [x] **API contract** (`docs/api.md`) and **ERD diagram** (`docs/erd.md`) in `docs/`
-- [ ] **NestJS REST API** organized with modular architecture (controller, service, DTOs per resource)
-- [ ] **Prisma schema**, PostgreSQL migrations, and automated seed script running in Docker
-- [ ] **CRUD endpoints** for at least 3 entities (`Account`, `Animal`, `Category`)
-- [ ] **Server-side validation** with DTOs and `class-validator`
-- [ ] **Correct HTTP status codes** (`200`, `201`, `204`, `400`, `404`) and consistent error JSON format
+- [x] **NestJS REST API** organized with modular architecture (controller, service, DTOs per resource)
+- [x] **Prisma schema**, PostgreSQL migrations, and automated seed script running in Docker
+- [x] **CRUD endpoints** for at least 3 entities (`Account`, `Animal`, `Category`)
+- [x] **Server-side validation** with DTOs and `class-validator`
+- [x] **Correct HTTP status codes** (`200`, `201`, `204`, `400`, `404`) and consistent error JSON format
 - [ ] **Security audit & review** (secrets in `.env`, CORS configured, SQL injection protection, password hash sanitization)
-- [ ] **Conceptual explanation:** Why did you choose this relation (1-N or N-N) between your entities?
+- [x] **Conceptual explanation:** Why did you choose this relation (1-N or N-N) between your entities?
 
 ---
 
-## Week 1: Planning, Database Infrastructure & ORM (Days 1 – 7)
+## Week 1: Planning, Database Infrastructure & ORM (Days 1 â€“ 7)
 
 ### Day 1 (Nov 11): API Contract & ERD Documentation
 
@@ -316,8 +316,8 @@ model Category {
 
 #### 5. Day 4 Done Checklist
 
-- [ ] `schema.prisma` compiles cleanly without syntax errors (`npx prisma validate`).
-- [ ] Schema contains at least 3 related entities with 1-N and N-N relations and matches the frontend [`Animal`](../src/types/animal.ts) & [`Account`](../src/types/account.ts) interfaces.
+- [x] `schema.prisma` compiles cleanly without syntax errors (`npx prisma validate`).
+- [x] Schema contains at least 3 related entities with 1-N and N-N relations and matches the frontend [`Animal`](../src/types/animal.ts) & [`Account`](../src/types/account.ts) interfaces.
 
 ---
 
@@ -422,8 +422,8 @@ main()
 
 #### 5. Day 5 Done Checklist
 
-- [ ] `npx prisma migrate dev` creates tables in PostgreSQL.
-- [ ] `npx prisma db seed` runs and logs completion.
+- [x] `npx prisma migrate dev` creates tables in PostgreSQL.
+- [x] `npx prisma db seed` runs and logs completion.
 - [ ] `npx prisma studio` opens at `http://localhost:5555` showing real records in each table.
 
 ---
@@ -527,7 +527,7 @@ git status
 
 ---
 
-## Week 2: CRUD Endpoints, Validation & Final Security Audit (Days 8 – 14)
+## Week 2: CRUD Endpoints, Validation & Final Security Audit (Days 8 â€“ 14)
 
 ### Day 8 (Nov 18): Accounts Resource Module (CRUD)
 
@@ -755,7 +755,7 @@ export class AnimalsController {
 1. Install validation packages:
    ```bash
    cd backend
-   npm install class-validator class-transformer
+   npm install class-validator class-transformer @nestjs/swagger dotenv
    ```
 2. Create `CreateAnimalDto` and `UpdateAnimalDto`.
 3. Register global `ValidationPipe` in `backend/src/main.ts`.
@@ -986,7 +986,7 @@ bootstrap()
 #### 5. Day 13 Done Checklist
 
 - [ ] Navigating to `http://localhost:3000/api/docs` displays the interactive Swagger documentation.
-- [ ] CORS is restricted to frontend origins.
+- [x] CORS is restricted to frontend origins.
 
 ---
 
