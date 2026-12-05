@@ -1,0 +1,65 @@
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - heading "Paw Finder" [level=2] [ref=e13]
+    - generic [ref=e14]:
+      - link "Home" [ref=e15] [cursor=pointer]:
+        - /url: /home
+      - link "Search" [ref=e16] [cursor=pointer]:
+        - /url: /search
+      - link "Map" [ref=e17] [cursor=pointer]:
+        - /url: /map
+      - link "Account" [ref=e18] [cursor=pointer]:
+        - /url: /account
+  - main [ref=e19]:
+    - generic [ref=e20]:
+      - generic [ref=e22]:
+        - heading "Find Their Forever Home" [level=1] [ref=e23]
+        - paragraph [ref=e24]: Adopt rescue dogs, cats, and pets directly from local shelters and caring individuals across Phnom Penh. No sign-up required to browse and contact shelters.
+        - generic [ref=e25]:
+          - link "Browse Animals" [ref=e26] [cursor=pointer]:
+            - /url: /search
+          - link "Explore Map" [ref=e27] [cursor=pointer]:
+            - /url: /map
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - heading "Recently Available Pets" [level=2] [ref=e30]
+          - link "View all animals →" [ref=e31] [cursor=pointer]:
+            - /url: /search
+        - paragraph [ref=e33]: ⏳ Loading available animals...
+      - generic [ref=e34]:
+        - heading "How Paw Finder Works" [level=2] [ref=e35]
+        - generic [ref=e36]:
+          - generic [ref=e37]:
+            - generic [ref=e38]: 🔍
+            - heading "1. Search & Map" [level=3] [ref=e39]
+            - paragraph [ref=e40]: Browse animal profiles or explore interactive rescue pins around Phnom Penh.
+          - generic [ref=e41]:
+            - generic [ref=e42]: 📋
+            - heading "2. Review Requirements" [level=3] [ref=e43]
+            - paragraph [ref=e44]: Check vaccination details, health requirements, and adoption criteria up front.
+          - generic [ref=e45]:
+            - generic [ref=e46]: 🤝
+            - heading "3. Adopt Directly" [level=3] [ref=e47]
+            - paragraph [ref=e48]: Contact the shelter or caregiver via phone or email to arrange a meeting.
+      - generic [ref=e49]:
+        - generic [ref=e50]:
+          - heading "Are you a Shelter or Rehoming a Pet?" [level=3] [ref=e51]
+          - paragraph [ref=e52]: Create a free account to list animals, mark locations on the map, and find great homes.
+        - link "Register to Post" [ref=e53] [cursor=pointer]:
+          - /url: /signup
+  - contentinfo [ref=e54]:
+    - generic [ref=e55]:
+      - generic [ref=e56]:
+        - heading "🐾 Paw Finder" [level=3] [ref=e57]
+        - paragraph [ref=e58]: Connecting rescue animals with loving forever homes across Phnom Penh.
+      - generic [ref=e59]:
+        - heading "Navigation" [level=4] [ref=e60]
+        - link "Home" [ref=e61] [cursor=pointer]:
+          - /url: /home
+        - link "Browse Animals" [ref=e62] [cursor=pointer]:
+          - /url: /search
+        - link "Shelter Map" [ref=e63] [cursor=pointer]:
+          - /url: /map
+        - link "Shelter Login" [ref=e64] [cursor=pointer]:
+          - /url: /login
+    - paragraph [ref=e66]: © 2026 Paw Finder. Student Project for Internet Programming.

@@ -1,0 +1,48 @@
+- generic [ref=f4e3]:
+  - navigation [ref=f4e4]:
+    - heading "Paw Finder" [level=2] [ref=f4e13]
+    - generic [ref=f4e14]:
+      - link "Home" [ref=f4e15] [cursor=pointer]:
+        - /url: /home
+      - link "Search" [ref=f4e16] [cursor=pointer]:
+        - /url: /search
+      - link "Map" [ref=f4e17] [cursor=pointer]:
+        - /url: /map
+      - link "Account" [ref=f4e18] [cursor=pointer]:
+        - /url: /account
+  - main [ref=f4e19]:
+    - main [ref=f4e20]:
+      - generic [ref=f4e22]:
+        - generic [ref=f4e23]: Rescue Map
+        - heading "Explore Animal Shelters" [level=2] [ref=f4e24]
+        - paragraph [ref=f4e25]: Interactive map of verified animal rescues across Phnom Penh. Tap any shelter avatar to see their available pets.
+      - generic [ref=f4e41]:
+        - generic:
+          - generic:
+            - button "Marker" [ref=f4e42] [cursor=pointer]
+            - button "Marker" [ref=f4e43] [cursor=pointer]
+            - button "Marker" [ref=f4e44] [cursor=pointer]
+            - button "Marker" [ref=f4e45] [cursor=pointer]
+            - button "Marker" [ref=f4e46] [cursor=pointer]
+        - generic:
+          - generic [ref=f4e47]:
+            - button "Zoom in" [ref=f4e48] [cursor=pointer]: +
+            - button "Zoom out" [ref=f4e49] [cursor=pointer]: −
+          - link "Leaflet" [ref=f4e51] [cursor=pointer]:
+            - /url: https://leafletjs.com
+  - contentinfo [ref=f4e56]:
+    - generic [ref=f4e57]:
+      - generic [ref=f4e58]:
+        - heading "🐾 Paw Finder" [level=3] [ref=f4e59]
+        - paragraph [ref=f4e60]: Connecting rescue animals with loving forever homes across Phnom Penh.
+      - generic [ref=f4e61]:
+        - heading "Navigation" [level=4] [ref=f4e62]
+        - link "Home" [ref=f4e63] [cursor=pointer]:
+          - /url: /home
+        - link "Browse Animals" [ref=f4e64] [cursor=pointer]:
+          - /url: /search
+        - link "Shelter Map" [ref=f4e65] [cursor=pointer]:
+          - /url: /map
+        - link "Shelter Login" [ref=f4e66] [cursor=pointer]:
+          - /url: /login
+    - paragraph [ref=f4e68]: © 2026 Paw Finder. Student Project for Internet Programming.

@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "~/.gemini/skill-library",
+      "include_only": [
+        "vue",
+        "nestjs-professional-software-engineering",
+        "prisma-cli",
+        "prisma-client-api",
+        "database-schema-validator",
+        "tdd-workflow",
+        "repo-onboarding"
+      ]
+    }
+  ]
+}

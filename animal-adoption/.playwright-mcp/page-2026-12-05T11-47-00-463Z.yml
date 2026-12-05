@@ -1,0 +1,185 @@
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - heading "Paw Finder" [level=2] [ref=e13]
+    - generic [ref=e14]:
+      - link "Home" [ref=e15] [cursor=pointer]:
+        - /url: /home
+      - link "Search" [active] [ref=e16] [cursor=pointer]:
+        - /url: /search
+      - link "Map" [ref=e17] [cursor=pointer]:
+        - /url: /map
+      - link "Account" [ref=e18] [cursor=pointer]:
+        - /url: /account
+  - main [ref=e19]:
+    - main [ref=e101]:
+      - generic [ref=e103]:
+        - generic [ref=e104]: Adopt, Don't Shop
+        - heading "Find Your New Best Friend" [level=2] [ref=e105]
+        - blockquote [ref=e106]: “Saving one animal won't change the world, but surely for that one animal, the world will change forever.”
+        - paragraph [ref=e107]: — Karen Davison
+      - generic [ref=e136]:
+        - textbox "Search by animal name (e.g. Bella, Max, Luna)..." [ref=e141]
+        - generic [ref=e143]:
+          - text: Showing
+          - strong [ref=e144]: "10"
+          - text: pets
+      - generic [ref=e145]:
+        - generic [ref=e146]:
+          - generic [ref=e147]: "Species:"
+          - generic [ref=e148]:
+            - button "Dog" [ref=e149] [cursor=pointer]
+            - button "Cat" [ref=e150] [cursor=pointer]
+            - button "Rabbit" [ref=e151] [cursor=pointer]
+            - button "Bird" [ref=e152] [cursor=pointer]
+        - generic [ref=e153]:
+          - generic [ref=e154]:
+            - generic [ref=e155]: "Categories:"
+            - generic "Choose filter behavior" [ref=e156]:
+              - button "Match All" [ref=e157] [cursor=pointer]
+              - button "Match Any" [ref=e158] [cursor=pointer]
+          - generic [ref=e159]:
+            - button "Active" [ref=e160] [cursor=pointer]
+            - button "House-trained" [ref=e161] [cursor=pointer]
+            - button "Calm" [ref=e162] [cursor=pointer]
+            - button "Good with Kids" [ref=e163] [cursor=pointer]
+            - button "Hypoallergenic" [ref=e164] [cursor=pointer]
+            - button "Needs Yard" [ref=e165] [cursor=pointer]
+            - button "Indoor Only" [ref=e166] [cursor=pointer]
+            - button "Special Diet" [ref=e167] [cursor=pointer]
+      - generic [ref=e168]:
+        - generic [ref=e169]:
+          - img "Bella" [ref=e170]
+          - generic [ref=e171]:
+            - heading "Bella" [level=2] [ref=e172]
+            - generic [ref=e173]: "Species ID: Dog | 3 years old | female"
+            - paragraph [ref=e174]: A cheerful Golden Retriever mix who loves fetch and belly rubs.
+            - generic [ref=e175]:
+              - strong [ref=e176]: "Requirement:"
+              - text: Thrives in a home with a fenced yard and daily outdoor exercise.
+            - generic [ref=e177]: "Categories: ActiveHouse-trainedGood with KidsNeeds Yard"
+            - link "Go to Shelter" [ref=e179] [cursor=pointer]:
+              - /url: /account/1
+        - generic [ref=e180]:
+          - img "Milo" [ref=e181]
+          - generic [ref=e182]:
+            - heading "Milo" [level=2] [ref=e183]
+            - generic [ref=e184]: "Species ID: Cat | 5 months old | male"
+            - paragraph [ref=e185]: Curious ginger tabby kitten who enjoys sunbeams and feather wands.
+            - generic [ref=e186]:
+              - strong [ref=e187]: "Requirement:"
+              - text: Best suited as an indoor cat; loves gentle handling.
+            - generic [ref=e188]: "Categories: ActiveGood with KidsIndoor Only"
+            - link "Go to Shelter" [ref=e190] [cursor=pointer]:
+              - /url: /account/2
+        - generic [ref=e191]:
+          - img "Luna" [ref=e192]
+          - generic [ref=e193]:
+            - heading "Luna" [level=2] [ref=e194]
+            - generic [ref=e195]: "Species ID: Dog | 5 years old | female"
+            - paragraph [ref=e196]: Gentle German Shepherd who is exceptionally loyal and well-mannered.
+            - generic [ref=e197]:
+              - strong [ref=e198]: "Requirement:"
+              - text: Experienced dog owner preferred; enjoys quiet, predictable environments.
+            - generic [ref=e199]: "Categories: House-trainedCalm"
+            - link "Go to Shelter" [ref=e201] [cursor=pointer]:
+              - /url: /account/1
+        - generic [ref=e202]:
+          - img "Barnaby" [ref=e203]
+          - generic [ref=e204]:
+            - heading "Barnaby" [level=2] [ref=e205]
+            - generic [ref=e206]: "Species ID: Rabbit | 2 years old | male"
+            - paragraph [ref=e207]: A calm Holland Lop rabbit with soft fur and an affectionate temperament.
+            - generic [ref=e208]:
+              - strong [ref=e209]: "Requirement:"
+              - text: Requires a spacious indoor pen and unlimited timothy hay.
+            - generic [ref=e210]: "Categories: CalmIndoor OnlySpecial Diet"
+            - link "Go to Shelter" [ref=e212] [cursor=pointer]:
+              - /url: /account/3
+        - generic [ref=e213]:
+          - img "Oliver" [ref=e214]
+          - generic [ref=e215]:
+            - heading "Oliver" [level=2] [ref=e216]
+            - generic [ref=e217]: "Species ID: Cat | 4 years old | male"
+            - paragraph [ref=e218]: Polite British Shorthair with a plush gray coat and independent vibe.
+            - generic [ref=e219]:
+              - strong [ref=e220]: "Requirement:"
+              - text: Prefers calm adults; great companion for people working from home.
+            - generic [ref=e221]: "Categories: House-trainedCalmIndoor Only"
+            - link "Go to Shelter" [ref=e223] [cursor=pointer]:
+              - /url: /account/2
+        - generic [ref=e224]:
+          - img "Daisy" [ref=e225]
+          - generic [ref=e226]:
+            - heading "Daisy" [level=2] [ref=e227]
+            - generic [ref=e228]: "Species ID: Dog | 2 years old | female"
+            - paragraph [ref=e229]: Playful Beagle mix with an outstanding nose and an appetite for adventure.
+            - generic [ref=e230]:
+              - strong [ref=e231]: "Requirement:"
+              - text: Needs secure fencing because she loves to follow scent trails.
+            - generic [ref=e232]: "Categories: ActiveGood with KidsNeeds Yard"
+            - link "Go to Shelter" [ref=e234] [cursor=pointer]:
+              - /url: /account/1
+        - generic [ref=e235]:
+          - img "Shadow" [ref=e236]
+          - generic [ref=e237]:
+            - heading "Shadow" [level=2] [ref=e238]
+            - generic [ref=e239]: "Species ID: Cat | 6 years old | male"
+            - paragraph [ref=e240]: Sleek black cat who loves perching on top of tall cat trees.
+            - generic [ref=e241]:
+              - strong [ref=e242]: "Requirement:"
+              - text: Requires a sensitive-stomach food formula.
+            - generic [ref=e243]: "Categories: House-trainedCalmIndoor OnlySpecial Diet"
+            - link "Go to Shelter" [ref=e245] [cursor=pointer]:
+              - /url: /account/4
+        - generic [ref=e246]:
+          - img "Kiwi" [ref=e247]
+          - generic [ref=e248]:
+            - heading "Kiwi" [level=2] [ref=e249]
+            - generic [ref=e250]: "Species ID: Bird | 1 month old | female"
+            - paragraph [ref=e251]: Vibrant green parakeet who whistles cheerful tunes in the morning.
+            - generic [ref=e252]:
+              - strong [ref=e253]: "Requirement:"
+              - text: Cage kept away from kitchen fumes; daily out-of-cage flight time.
+            - generic [ref=e254]: "Categories: ActiveIndoor Only"
+            - link "Go to Shelter" [ref=e256] [cursor=pointer]:
+              - /url: /account/3
+        - generic [ref=e257]:
+          - img "Rocky" [ref=e258]
+          - generic [ref=e259]:
+            - heading "Rocky" [level=2] [ref=e260]
+            - generic [ref=e261]: "Species ID: Dog | 4 years old | male"
+            - paragraph [ref=e262]: Athletic Boxer mix with boundless energy and a heart of gold.
+            - generic [ref=e263]:
+              - strong [ref=e264]: "Requirement:"
+              - text: Best in an active household; loves hiking and running buddies.
+            - generic [ref=e265]: "Categories: ActiveHouse-trainedNeeds Yard"
+            - link "Go to Shelter" [ref=e267] [cursor=pointer]:
+              - /url: /account/4
+        - generic [ref=e268]:
+          - img "Chloe" [ref=e269]
+          - generic [ref=e270]:
+            - heading "Chloe" [level=2] [ref=e271]
+            - generic [ref=e272]: "Species ID: Cat | 7 years old | female"
+            - paragraph [ref=e273]: Affectionate senior Persian mix who wants nothing more than a warm lap.
+            - generic [ref=e274]:
+              - strong [ref=e275]: "Requirement:"
+              - text: Daily brushing needed to keep her long coat tangle-free.
+            - generic [ref=e276]: "Categories: House-trainedCalmIndoor Only"
+            - link "Go to Shelter" [ref=e278] [cursor=pointer]:
+              - /url: /account/5
+  - contentinfo [ref=e54]:
+    - generic [ref=e55]:
+      - generic [ref=e56]:
+        - heading "🐾 Paw Finder" [level=3] [ref=e57]
+        - paragraph [ref=e58]: Connecting rescue animals with loving forever homes across Phnom Penh.
+      - generic [ref=e59]:
+        - heading "Navigation" [level=4] [ref=e60]
+        - link "Home" [ref=e61] [cursor=pointer]:
+          - /url: /home
+        - link "Browse Animals" [ref=e62] [cursor=pointer]:
+          - /url: /search
+        - link "Shelter Map" [ref=e63] [cursor=pointer]:
+          - /url: /map
+        - link "Shelter Login" [ref=e64] [cursor=pointer]:
+          - /url: /login
+    - paragraph [ref=e66]: © 2026 Paw Finder. Student Project for Internet Programming.
