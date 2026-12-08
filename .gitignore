@@ -21,8 +21,10 @@ lerna-debug.log*
 !.env.*.example
 .env.local
 .env.*.local
+.env.test
+*.local
 
-# Build outputs
+# Build & compiler outputs
 dist/
 dist-ssr/
 build/
@@ -43,11 +45,13 @@ coverage/
 .vitest/
 test-results/
 playwright-report/
+blob-report/
+playwright/.cache/
 __screenshots__/
 
 # Cypress
-/cypress/videos/
-/cypress/screenshots/
+**/cypress/videos/
+**/cypress/screenshots/
 
 # Vitest and Vite
 .vite/
@@ -61,6 +65,7 @@ prisma/*.sqlite3
 prisma/*.db
 prisma/*.db-journal
 **/generated/prisma/
+**/src/generated/
 **/.prisma/
 
 # General caches
@@ -69,8 +74,8 @@ prisma/*.db-journal
 .parcel-cache/
 
 # Editors and IDEs
-.vscode/*
-!.vscode/extensions.json
+**/.vscode/*
+!**/.vscode/extensions.json
 .idea/
 *.suo
 *.ntvs*
