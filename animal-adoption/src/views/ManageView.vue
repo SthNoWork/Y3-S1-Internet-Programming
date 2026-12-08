@@ -2,15 +2,67 @@
 import AnimalCard from '@/components/AnimalCard.vue';
 import ProfileCard from '@/components/ProfileCard.vue';
 import { ACCOUNTS } from '@/data/accounts';
-import { SPECIES_BY_ID } from '@/data/animals';
+import { SPECIES_BY_ID, CATEGORY_NAMES_BY_ID } from '@/data/animals';
 import router from '@/router';
 import { useAdoptionStore } from '@/stores/adoptionStore';
 import type { Account } from '@/types/account';
 import type { Animal } from '@/types/animal';
-import { onMounted, reactive, ref, watch } from 'vue';
+import { formatAge } from '@/utils/date';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 
 const store = useAdoptionStore()
 const isEditing = ref(false)
+const showMapPicker = ref(false)
+const pickerMapEl = ref<HTMLElement | null>(null)
+let pickerMap: L.Map | null = null
+let pickerMarker: L.Marker | null = null
+
+const pinIcon = L.divIcon({
+  className: 'picker-pin',
+  html: '<span style="font-size:24px;line-height:1;display:block;">📍</span>',
+  iconSize: [24, 24],
+  iconAnchor: [12, 24],
+})
+
+function toggleMapPicker() {
+  showMapPicker.value = !showMapPicker.value
+}
+
+watch(showMapPicker, async (shown) => {
+  if (shown) {
+    await nextTick()
+    if (!pickerMapEl.value) return
+    const defaultLat = editForm.latitude || 11.5761
+    const defaultLng = editForm.longitude || 104.923
+    if (!pickerMap) {
+      pickerMap = L.map(pickerMapEl.value).setView([defaultLat, defaultLng], 12)
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(pickerMap)
+      pickerMap.on('click', (e: L.LeafletMouseEvent) => {
+        const lat = Number(e.latlng.lat.toFixed(6))
+        const lng = Number(e.latlng.lng.toFixed(6))
+        editForm.latitude = lat
+        editForm.longitude = lng
+        if (pickerMarker) {
+          pickerMarker.setLatLng(e.latlng)
+        } else if (pickerMap) {
+          pickerMarker = L.marker(e.latlng, { icon: pinIcon }).addTo(pickerMap)
+        }
+      })
+    } else {
+      pickerMap.invalidateSize()
+      pickerMap.setView([defaultLat, defaultLng])
+    }
+    if (editForm.latitude && editForm.longitude) {
+      if (pickerMarker) {
+        pickerMarker.setLatLng([editForm.latitude, editForm.longitude])
+      } else {
+        pickerMarker = L.marker([editForm.latitude, editForm.longitude], { icon: pinIcon }).addTo(pickerMap)
+      }
+    }
+  }
+})
 
 onMounted(() => {
   if (!store.privateAccount) {
@@ -70,7 +122,7 @@ function saveProfile() {
 function createBlankAnimal(): Partial<Animal> {
   return {
     name: '',
-    age: 0,
+    birthDate: '',
     gender: 'male',
     speciesId: 1,
     status: 'available',
@@ -78,23 +130,25 @@ function createBlankAnimal(): Partial<Animal> {
     requirement: '',
     thumbnailUrl: '',
     imageUrls: [],
-    categoryIds: [1],
+    categoryIds: [],
     isVaccinated: false,
     isNeutered: false,
   }
 }
 
 const animalForm = reactive<Partial<Animal>>(createBlankAnimal())
+const ageText = computed(() => formatAge(animalForm.birthDate))
+const todayDate = new Date().toISOString().split('T')[0]
 const isEditingAnimal = ref(false)
 const animalErrors = reactive({
   name: '',
-  age: '',
-  requirement: ''
+  birthDate: '',
+  requirement: '',
 })
 
 function validateAnimal(): boolean {
   animalErrors.name = ''
-  animalErrors.age = ''
+  animalErrors.birthDate = ''
   animalErrors.requirement = ''
 
   let isValid = true
@@ -102,9 +156,15 @@ function validateAnimal(): boolean {
     animalErrors.name = 'Animal name is required'
     isValid = false
   }
-  if (animalForm.age === undefined || animalForm.age === null || Number(animalForm.age) < 0) {
-    animalErrors.age = 'Age must be 0 or greater'
+  if (!animalForm.birthDate) {
+    animalErrors.birthDate = 'Please select a birth date'
     isValid = false
+  } else {
+    const birth = new Date(animalForm.birthDate)
+    if (birth > new Date()) {
+      animalErrors.birthDate = 'Birth date cannot be in the future'
+      isValid = false
+    }
   }
   if (!animalForm.requirement?.trim() || animalForm.requirement.length < 5) {
     animalErrors.requirement = 'Please specify requirements (at least 5 characters)'
@@ -117,7 +177,7 @@ function startEditAnimal(animal: Animal) {
   isEditingAnimal.value = true
   Object.assign(animalForm, animal)
   animalErrors.name = ''
-  animalErrors.age = ''
+  animalErrors.birthDate = ''
   animalErrors.requirement = ''
 }
 
@@ -128,7 +188,7 @@ function resetAnimalForm() {
   delete animalForm.id
   delete animalForm.accountId
   animalErrors.name = ''
-  animalErrors.age = ''
+  animalErrors.birthDate = ''
   animalErrors.requirement = ''
 }
 
@@ -144,21 +204,12 @@ function saveAnimal() {
     }
   } else {
     const newAnimal: Animal = {
+      ...createBlankAnimal(),
+      ...animalForm,
       id: Date.now(),
       accountId: store.privateAccount.id,
-      name: animalForm.name || '',
-      age: Number(animalForm.age) || 0,
-      gender: animalForm.gender || 'male',
-      speciesId: Number(animalForm.speciesId) || 1,
-      status: animalForm.status || 'available',
-      description: animalForm.description || '',
-      requirement: animalForm.requirement || '',
       thumbnailUrl: animalForm.thumbnailUrl || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400',
-      imageUrls: animalForm.imageUrls || [],
-      categoryIds: animalForm.categoryIds || [1],
-      isVaccinated: Boolean(animalForm.isVaccinated),
-      isNeutered: Boolean(animalForm.isNeutered),
-    }
+    } as Animal
     store.animals.unshift(newAnimal)
   }
   resetAnimalForm()
@@ -201,8 +252,9 @@ function deleteAnimal(id: number) {
       <div class="location-picker">
         <span>Location: {{ editForm.latitude && editForm.longitude ? `${editForm.latitude}, ${editForm.longitude}` :
           'Not set' }}</span>
-        <button type="button" disabled>Pick on Map (Coming Soon)</button>
+        <button type="button" @click="toggleMapPicker">{{ showMapPicker ? 'Close Map' : 'Pick on Map' }}</button>
       </div>
+      <div v-if="showMapPicker" ref="pickerMapEl" class="picker-map"></div>
       <button type="submit">Save</button>
     </form>
 
@@ -215,8 +267,10 @@ function deleteAnimal(id: number) {
           <span v-if="animalErrors.name" class="error-text">{{ animalErrors.name }}</span>
         </div>
         <div class="field">
-          <input v-model.number="animalForm.age" type="number" min="0" placeholder="Age (years)">
-          <span v-if="animalErrors.age" class="error-text">{{ animalErrors.age }}</span>
+          <label>Birth Date:</label>
+          <input v-model="animalForm.birthDate" type="date" :max="todayDate">
+          <span v-if="animalErrors.birthDate" class="error-text">{{ animalErrors.birthDate }}</span>
+          <span v-if="animalForm.birthDate" class="age-hint">Calculated Age: {{ ageText }}</span>
         </div>
 
         <div class="row">
@@ -246,6 +300,16 @@ function deleteAnimal(id: number) {
           <span v-if="animalErrors.requirement" class="error-text">{{ animalErrors.requirement }}</span>
         </div>
 
+        <div class="field">
+          <label>Categories / Traits:</label>
+          <div class="categories-grid">
+            <label v-for="(name, id) in CATEGORY_NAMES_BY_ID" :key="id" class="category-item">
+              <input type="checkbox" :value="Number(id)" v-model="animalForm.categoryIds">
+              {{ name }}
+            </label>
+          </div>
+        </div>
+
         <div class="checkbox-row">
           <label><input type="checkbox" v-model="animalForm.isVaccinated"> Vaccinated</label>
           <label><input type="checkbox" v-model="animalForm.isNeutered"> Neutered</label>
@@ -260,7 +324,21 @@ function deleteAnimal(id: number) {
       </form>
     </section>
 
-    <div class="animal-grid">
+    <div v-if="store.loading" class="state-box">
+      <p>⏳ Loading your animals...</p>
+    </div>
+
+    <div v-else-if="store.error" class="state-box error-box">
+      <p>⚠️ {{ store.error }}</p>
+      <button type="button" class="state-retry-btn" @click="store.loadAnimals(false, true)">Try Again</button>
+    </div>
+
+    <div v-else-if="store.myAnimals.length === 0" class="state-box">
+      <p>You haven't posted any animals yet.</p>
+      <p style="font-size: 0.875rem;">Use the form above to post your first rescue!</p>
+    </div>
+
+    <div v-else class="animal-grid">
       <AnimalCard v-for="x in store.myAnimals" :key="x.id" :animal="x" :enableEditBtn="true"
         @edit="startEditAnimal(x)" />
     </div>
@@ -298,6 +376,13 @@ form textarea {
   gap: 1rem;
 }
 
+.picker-map {
+  width: 100%;
+  height: 240px;
+  border-radius: 0.5rem;
+  border: 1px solid #d1d5db;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -307,6 +392,29 @@ form textarea {
 .error-text {
   color: #dc2626;
   font-size: 0.85rem;
+}
+
+.age-hint {
+  font-size: 0.85rem;
+  color: #059669;
+  font-weight: 500;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.5rem;
+  background: #f9fafb;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  cursor: pointer;
 }
 
 .animal-section {

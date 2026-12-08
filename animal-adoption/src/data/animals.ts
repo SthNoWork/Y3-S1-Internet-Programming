@@ -1,25 +1,7 @@
 // src/data/animals.ts
 import type { Animal } from '@/types/animal'
-
-// Lookup dictionary for animal species by ID
-export const SPECIES_BY_ID: Record<number, string> = {
-  1: 'Dog',
-  2: 'Cat',
-  3: 'Rabbit',
-  4: 'Bird',
-}
-
-// Lookup dictionary for traits/categories by ID
-export const CATEGORY_NAMES_BY_ID: Record<number, string> = {
-  1: 'Active',
-  2: 'House-trained',
-  3: 'Calm',
-  4: 'Good with Kids',
-  5: 'Hypoallergenic',
-  6: 'Needs Yard',
-  7: 'Indoor Only',
-  8: 'Special Diet',
-}
+export { SPECIES_BY_ID } from './species'
+export { CATEGORY_NAMES_BY_ID } from './categories'
 
 // 🐾 Mock Animals Dataset
 export const ANIMALS: Animal[] = [
@@ -27,7 +9,7 @@ export const ANIMALS: Animal[] = [
     id: 1,
     accountId: 1,
     name: 'Bella',
-    age: 3,
+    birthDate: '2023-08-15',
     gender: 'female',
     speciesId: 1,
     status: 'available',
@@ -46,7 +28,7 @@ export const ANIMALS: Animal[] = [
     id: 2,
     accountId: 2,
     name: 'Milo',
-    age: 1,
+    birthDate: '2026-06-10',
     gender: 'male',
     speciesId: 2,
     status: 'available',
@@ -65,7 +47,7 @@ export const ANIMALS: Animal[] = [
     id: 3,
     accountId: 1,
     name: 'Luna',
-    age: 5,
+    birthDate: '2021-04-20',
     gender: 'female',
     speciesId: 1,
     status: 'pending',
@@ -84,7 +66,7 @@ export const ANIMALS: Animal[] = [
     id: 4,
     accountId: 3,
     name: 'Barnaby',
-    age: 2,
+    birthDate: '2024-09-05',
     gender: 'male',
     speciesId: 3,
     status: 'available',
@@ -103,7 +85,7 @@ export const ANIMALS: Animal[] = [
     id: 5,
     accountId: 2,
     name: 'Oliver',
-    age: 4,
+    birthDate: '2022-11-12',
     gender: 'male',
     speciesId: 2,
     status: 'available',
@@ -122,7 +104,7 @@ export const ANIMALS: Animal[] = [
     id: 6,
     accountId: 1,
     name: 'Daisy',
-    age: 2,
+    birthDate: '2024-03-22',
     gender: 'female',
     speciesId: 1,
     status: 'available',
@@ -141,7 +123,7 @@ export const ANIMALS: Animal[] = [
     id: 7,
     accountId: 4,
     name: 'Shadow',
-    age: 6,
+    birthDate: '2020-05-30',
     gender: 'male',
     speciesId: 2,
     status: 'adopted',
@@ -160,7 +142,7 @@ export const ANIMALS: Animal[] = [
     id: 8,
     accountId: 3,
     name: 'Kiwi',
-    age: 1,
+    birthDate: '2026-10-15',
     gender: 'female',
     speciesId: 4,
     status: 'available',
@@ -179,7 +161,7 @@ export const ANIMALS: Animal[] = [
     id: 9,
     accountId: 4,
     name: 'Rocky',
-    age: 4,
+    birthDate: '2022-07-04',
     gender: 'male',
     speciesId: 1,
     status: 'available',
@@ -198,7 +180,7 @@ export const ANIMALS: Animal[] = [
     id: 10,
     accountId: 5,
     name: 'Chloe',
-    age: 7,
+    birthDate: '2019-02-14',
     gender: 'female',
     speciesId: 2,
     status: 'available',
