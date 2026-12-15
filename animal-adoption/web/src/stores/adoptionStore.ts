@@ -178,6 +178,17 @@ export const useAdoptionStore = defineStore(`adoption`, () => {
     return updated
   }
 
+  async function createCategory(name: string) {
+    const created = await adoptionService.createCategory(name)
+    categoryNamesById.value[created.id] = created.name
+    return created
+  }
+
+  async function deleteCategory(id: number) {
+    await adoptionService.deleteCategory(id)
+    delete categoryNamesById.value[id]
+  }
+
   return {
     animals,
     accounts,
@@ -203,5 +214,7 @@ export const useAdoptionStore = defineStore(`adoption`, () => {
     saveAnimal,
     deleteAnimal,
     updateProfile,
+    createCategory,
+    deleteCategory,
   }
 })

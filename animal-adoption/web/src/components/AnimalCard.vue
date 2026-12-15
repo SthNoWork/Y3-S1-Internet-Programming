@@ -19,6 +19,10 @@ const isMyShelter = computed(() => {
   return props.animal.accountId === store.LOGGED_IN_ACCOUNT_ID
 })
 
+const canManage = computed(() => {
+  return store.isAuthenticated && (isMyShelter.value || store.isAdmin)
+})
+
 const accountUrl = computed(() => {
   return isMyShelter.value ?
     `/account` :
@@ -58,7 +62,7 @@ const accountUrl = computed(() => {
 
       <div class="card-footer">
         <RouterLink :to="accountUrl" class="routerlink">{{ isMyShelter ? `My Shelter` : `Go to Shelter` }}</RouterLink>
-        <button v-if="enableEditBtn" type="button" class="edit-btn" @click="emit('edit', animal)">Edit</button>
+        <button v-if="enableEditBtn && canManage" type="button" class="edit-btn" @click="emit('edit', animal)">Edit</button>
       </div>
     </div>
   </div>

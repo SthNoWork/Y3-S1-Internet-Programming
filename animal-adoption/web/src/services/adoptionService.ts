@@ -179,4 +179,16 @@ export const adoptionService = {
   getCategories(): Promise<LookupItem[]> {
     return request<LookupItem[]>('/categories')
   },
+
+  createCategory(name: string): Promise<LookupItem> {
+    return request<LookupItem>(
+      '/categories',
+      { method: 'POST', body: JSON.stringify({ name }) },
+      true,
+    )
+  },
+
+  deleteCategory(id: number): Promise<void> {
+    return request<void>(`/categories/${id}`, { method: 'DELETE' }, true)
+  },
 }

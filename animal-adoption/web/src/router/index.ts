@@ -5,6 +5,7 @@ import ManageView from '@/views/ManageView.vue'
 import MapView from '@/views/MapView.vue'
 import SearchView from '@/views/SearchView.vue'
 import SignUpView from '@/views/SignUpView.vue'
+import { useAdoptionStore } from '@/stores/adoptionStore'
 
 import { createRouter, createWebHistory } from 'vue-router'
 
@@ -34,16 +35,32 @@ const router = createRouter({
     {
       path: '/manage',
       component: ManageView,
+      meta: { requiresAuth: true },
     },
     {
-      path: `/signup`,
+      path: '/signup',
       component: SignUpView,
+      meta: { guestOnly: true },
     },
     {
-      path: `/login`,
+      path: '/login',
       component: LogInView,
+      meta: { guestOnly: true },
     },
   ],
+})
+
+router.beforeEach(async (to) => {
+  const store = useAdoptionStore()
+  await store.initAuth()
+
+  if (to.meta.requiresAuth && !store.isAuthenticated) {
+    return '/login'
+  }
+  if (to.meta.guestOnly && store.isAuthenticated) {
+    return '/account'
+  }
+  return true
 })
 
 export default router

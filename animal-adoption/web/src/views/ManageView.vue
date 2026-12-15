@@ -25,6 +25,34 @@ const pinIcon = L.divIcon({
   iconAnchor: [12, 24],
 })
 
+const managedAnimals = computed(() => (store.isAdmin ? store.animals : store.myAnimals))
+const newCategoryName = ref('')
+const categoryError = ref('')
+
+async function handleCreateCategory() {
+  categoryError.value = ''
+  const name = newCategoryName.value.trim()
+  if (!name) {
+    categoryError.value = 'Category name is required'
+    return
+  }
+  try {
+    await store.createCategory(name)
+    newCategoryName.value = ''
+  } catch (err) {
+    categoryError.value = err instanceof Error ? err.message : 'Failed to create category'
+  }
+}
+
+async function handleDeleteCategory(id: number) {
+  categoryError.value = ''
+  try {
+    await store.deleteCategory(id)
+  } catch (err) {
+    categoryError.value = err instanceof Error ? err.message : 'Failed to delete category'
+  }
+}
+
 function toggleMapPicker() {
   showMapPicker.value = !showMapPicker.value
 }
@@ -370,6 +398,21 @@ async function deleteAnimal(id: number) {
       </form>
     </section>
 
+    <section v-if="store.isAdmin" class="animal-section">
+      <h3>Admin: Manage Categories</h3>
+      <form @submit.prevent="handleCreateCategory" class="row">
+        <input v-model="newCategoryName" type="text" placeholder="New tag name">
+        <button type="submit">Add Tag</button>
+      </form>
+      <span v-if="categoryError" class="error-text">{{ categoryError }}</span>
+      <div class="categories-grid">
+        <span v-for="(name, id) in store.categoryNamesById" :key="id" class="category-item">
+          {{ name }}
+          <button type="button" @click="handleDeleteCategory(Number(id))">✕</button>
+        </span>
+      </div>
+    </section>
+
     <div v-if="store.loading" class="state-box">
       <p>⏳ Loading your animals...</p>
     </div>
@@ -379,13 +422,13 @@ async function deleteAnimal(id: number) {
       <button type="button" class="state-retry-btn" @click="store.loadAnimals(true)">Try Again</button>
     </div>
 
-    <div v-else-if="store.myAnimals.length === 0" class="state-box">
+    <div v-else-if="managedAnimals.length === 0" class="state-box">
       <p>You haven't posted any animals yet.</p>
       <p style="font-size: 0.875rem;">Use the form above to post your first rescue!</p>
     </div>
 
     <div v-else class="animal-grid">
-      <AnimalCard v-for="x in store.myAnimals" :key="x.id" :animal="x" :enableEditBtn="true"
+      <AnimalCard v-for="x in managedAnimals" :key="x.id" :animal="x" :enableEditBtn="true"
         @edit="startEditAnimal(x)" />
     </div>
   </main>
