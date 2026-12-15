@@ -8,22 +8,22 @@
 ## 1. M3 Requirements Checklist
 
 - [x] **Real API Integration:**
-  - `src/services/adoptionService.ts` replaces local static mock data (`ANIMALS`, `ACCOUNTS`) with `fetch` / `axios` calls to the live NestJS backend (`http://localhost:3000`).
+  - `web/src/services/adoptionService.ts` replaces local static mock data (`ANIMALS`, `ACCOUNTS`) with `fetch` calls to the live NestJS backend (`http://localhost:3000`).
   - Loading, error, and empty states remain fully reactive.
-- [ ] **Authentication & Security:**
-  - Password hashing on backend with `bcrypt`.
-  - User registration (`POST /auth/register`), login (`POST /auth/login`), and logout.
+- [x] **Authentication & Security:**
+  - Password hashing on backend with `bcryptjs`.
+  - User registration (`POST /auth/register`), login (`POST /auth/login`), and logout (`POST /auth/logout`).
   - JWT token generation, signed with a secret stored in `.env`.
-- [ ] **API Authorization & Guards (Backend):**
-  - NestJS `AuthGuard` (JWT validation).
+- [x] **API Authorization & Guards (Backend):**
+  - NestJS `JwtAuthGuard` (JWT validation).
   - Role guard (`RolesGuard`) for administrative actions.
-  - Ownership guard (`OwnershipGuard`): Shelter accounts can only edit/delete their own animal listings.
-- [ ] **Route & UI Guards (Frontend):**
+  - Ownership verification: Shelter accounts can only edit/delete their own animal listings.
+- [x] **Route & UI Guards (Frontend):**
   - Vue Router navigation guards (`router.beforeEach`) preventing unauthenticated access to `/manage`.
   - UI dynamically hides or disables buttons for actions unauthorized for the logged-in user.
 - [ ] **3-Minute Practice Session Demo:**
   - Demonstrate registration, login, viewing listings from the live database, posting an animal, and logout.
-- [ ] **Conceptual Question (`MILESTONES.md`):**
+- [x] **Conceptual Question ([`docs/M3_EXPLANATION.md`](../../docs/M3_EXPLANATION.md)):**
   - _Where is the token stored in the browser (localStorage vs HttpOnly cookie), and what attack does that choice protect against or expose (XSS vs CSRF)?_
 
 ---
