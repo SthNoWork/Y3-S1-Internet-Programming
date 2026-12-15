@@ -1,5 +1,6 @@
-// backend/prisma/seed.ts
+// api/prisma/seed.ts
 import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
@@ -47,7 +48,10 @@ async function main() {
   }
   console.log(`✓ Seeded ${categoryList.length} categories.`)
 
-  // 3. Seed All Accounts (from src/data/accounts.ts)
+  // 3. Seed All Accounts (from src/data/accounts.ts) with bcryptjs hashed passwords
+  const defaultPasswordHash = await bcrypt.hash('password123', 10)
+  const adminPasswordHash = await bcrypt.hash('admin123', 10)
+
   const accounts = [
     {
       id: 1,
@@ -56,7 +60,8 @@ async function main() {
       profileImageUrl: 'https://images.unsplash.com/photo-1534361960057-19889db9621e?w=200',
       coverImageUrl: 'https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=600',
       email: 'contact@happypaws.org',
-      password: 'password123',
+      password: defaultPasswordHash,
+      role: 'USER' as const,
       phone: '(415) 555-0142',
       notes: 'Please text or call between 9:00 AM and 5:00 PM on weekdays.',
       latitude: 11.5761,
@@ -70,7 +75,8 @@ async function main() {
       profileImageUrl: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=200',
       coverImageUrl: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=600',
       email: 'info@bayareapethaven.org',
-      password: 'password123',
+      password: defaultPasswordHash,
+      role: 'USER' as const,
       phone: '(510) 555-0189',
       notes: 'Visits by appointment only. Email preferred.',
       latitude: 11.5508,
@@ -84,7 +90,8 @@ async function main() {
       profileImageUrl: 'https://images.unsplash.com/photo-1560743641-3914f4c4b88c?w=200',
       coverImageUrl: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?w=600',
       email: 'adopt@sunsetcritters.org',
-      password: 'password123',
+      password: defaultPasswordHash,
+      role: 'USER' as const,
       phone: '(415) 555-0177',
       notes: 'Send us an email with the animal name in the subject line.',
       latitude: 11.5406,
@@ -98,7 +105,8 @@ async function main() {
       profileImageUrl: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=200',
       coverImageUrl: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600',
       email: 'help@eastbaycats.org',
-      password: 'password123',
+      password: defaultPasswordHash,
+      role: 'USER' as const,
       phone: '(510) 555-0123',
       notes: 'Fill out an inquiry on our site or email directly.',
       latitude: 11.5683,
@@ -112,11 +120,27 @@ async function main() {
       profileImageUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200',
       coverImageUrl: 'https://placehold.co/600x400?text=No+Cover+Image',
       email: 'alex.rivera@example.com',
-      password: 'password123',
+      password: defaultPasswordHash,
+      role: 'USER' as const,
       phone: '(408) 555-0199',
       notes: null,
       latitude: 11.5721,
       longitude: 104.8987,
+      banned: false,
+    },
+    {
+      id: 6,
+      name: 'Paw Finder Admin',
+      description: 'Platform administrator account.',
+      profileImageUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200',
+      coverImageUrl: 'https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=600',
+      email: 'admin@pawfinder.org',
+      password: adminPasswordHash,
+      role: 'ADMIN' as const,
+      phone: null,
+      notes: 'System administrator',
+      latitude: 11.5564,
+      longitude: 104.9282,
       banned: false,
     },
   ]

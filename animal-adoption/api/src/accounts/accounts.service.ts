@@ -8,6 +8,7 @@ export const ACCOUNT_PUBLIC_SELECT = {
   id: true,
   name: true,
   email: true,
+  role: true,
   description: true,
   profileImageUrl: true,
   coverImageUrl: true,
