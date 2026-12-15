@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build & caches
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# Environment files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Test & tool logs
+.playwright-mcp/
+test-results/
+playwright-report/
