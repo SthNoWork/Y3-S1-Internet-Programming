@@ -31,6 +31,7 @@ async function bootstrap() {
     .setTitle('Paw Finder API')
     .setDescription('Paw Finder Animal Adoption REST API')
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
 

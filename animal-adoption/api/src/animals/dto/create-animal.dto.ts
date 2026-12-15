@@ -48,10 +48,11 @@ export class CreateAnimalDto {
   @IsString()
   requirement: string;
 
-  @ApiProperty({ example: 1 })
+  @ApiPropertyOptional({ example: 1 })
+  @IsOptional()
   @IsInt()
   @Min(1)
-  accountId: number;
+  accountId?: number;
 
   @ApiProperty({ example: 1 })
   @IsInt()

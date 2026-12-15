@@ -1,4 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import bcrypt from 'bcryptjs';
+import type { AuthUser } from '../auth/auth.types.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAccountDto } from './dto/create-account.dto.js';
 import { UpdateAccountDto } from './dto/update-account.dto.js';
@@ -47,23 +53,42 @@ export class AccountsService {
     return account;
   }
 
-  create(dto: CreateAccountDto) {
+  async create(dto: CreateAccountDto) {
+    const passwordHash = await bcrypt.hash(dto.password, 10);
     return this.prisma.account.create({
-      data: dto,
+      data: {
+        ...dto,
+        password: passwordHash,
+      },
       select: ACCOUNT_PUBLIC_SELECT,
     });
   }
 
-  async update(id: number, dto: UpdateAccountDto) {
+  async update(id: number, dto: UpdateAccountDto, user: AuthUser) {
+    if (id !== user.id && user.role !== 'ADMIN') {
+      throw new ForbiddenException('You can only update your own account');
+    }
+    if (dto.banned !== undefined && user.role !== 'ADMIN') {
+      throw new ForbiddenException('Only admins can change ban status');
+    }
+
     await this.findOne(id);
+    const data = { ...dto };
+    if (data.password !== undefined) {
+      data.password = await bcrypt.hash(data.password, 10);
+    }
+
     return this.prisma.account.update({
       where: { id },
-      data: dto,
+      data,
       select: ACCOUNT_PUBLIC_SELECT,
     });
   }
 
-  async remove(id: number) {
+  async remove(id: number, user: AuthUser) {
+    if (id !== user.id && user.role !== 'ADMIN') {
+      throw new ForbiddenException('You can only delete your own account');
+    }
     await this.findOne(id);
     await this.prisma.account.delete({ where: { id } });
   }
