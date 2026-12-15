@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ACCOUNTS } from '@/data/accounts'
 import { useAdoptionStore } from '@/stores/adoptionStore'
 import PawIcon from '@/components/icons/PawIcon.vue'
 import type { Account } from '@/types/account'
@@ -34,8 +33,8 @@ async function focusAccount(account: Account, marker: L.Marker) {
   leafletMap.setView([account.latitude!, account.longitude!], 14, { animate: true })
 }
 
-onMounted(() => {
-  store.loadAnimals()
+onMounted(async () => {
+  await Promise.all([store.loadAnimals(), store.loadAccounts()])
   if (!mapEl.value) return
   const initialLat = 11.5564
   const initialLng = 104.9282
@@ -61,7 +60,7 @@ watch(() => route.query.accountId, (newId) => {
 function loadShelters(): void {
   if (!leafletMap) return
   const map = leafletMap
-  Object.values(ACCOUNTS).forEach((x) => {
+  store.accounts.forEach((x) => {
     if (x.latitude && x.longitude) {
       const lat = x.latitude
       const lng = x.longitude
@@ -104,7 +103,7 @@ function loadShelters(): void {
 
     <div v-else-if="store.error" class="map-error-banner">
       <span>⚠️ {{ store.error }}</span>
-      <button type="button" class="state-retry-btn" @click="store.loadAnimals(false, true)">Try Again</button>
+      <button type="button" class="state-retry-btn" @click="store.loadAnimals(true)">Try Again</button>
     </div>
 
     <div class="map" ref="mapEl"></div>

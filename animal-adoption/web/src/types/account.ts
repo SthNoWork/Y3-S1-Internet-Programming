@@ -2,7 +2,8 @@ export interface Account {
   id: number
   name: string
   email: string
-  password: string
+  password?: string
+  role?: 'USER' | 'ADMIN'
   description?: string
   profileImageUrl?: string
   coverImageUrl?: string

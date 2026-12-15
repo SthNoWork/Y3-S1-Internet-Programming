@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ACCOUNTS } from '@/data/accounts';
 import router from '@/router';
+import { useAdoptionStore } from '@/stores/adoptionStore';
 import { reactive } from 'vue';
+
+const store = useAdoptionStore()
 
 const form = reactive({
   username: '',
@@ -14,7 +16,8 @@ const errors = reactive({
   username: '',
   email: '',
   password: '',
-  retypePassword: ''
+  retypePassword: '',
+  general: ''
 })
 
 function validate(): boolean {
@@ -22,6 +25,7 @@ function validate(): boolean {
   errors.email = ''
   errors.password = ''
   errors.retypePassword = ''
+  errors.general = ''
 
   let isValid = true
   if (!form.username.trim() || form.username.length < 3) {
@@ -44,19 +48,15 @@ function validate(): boolean {
   return isValid
 }
 
-function handleSignUp() {
+async function handleSignUp() {
   if (!validate()) return
 
-  const newId = Date.now()
-  ACCOUNTS[newId] = {
-    id: newId,
-    name: form.username,
-    email: form.email,
-    password: form.password,
-    banned: false
+  try {
+    await store.register(form.username.trim(), form.email.trim(), form.password)
+    router.push('/account')
+  } catch (err) {
+    errors.general = err instanceof Error ? err.message : 'Registration failed'
   }
-  localStorage.setItem('accounts', JSON.stringify(ACCOUNTS))
-  router.push(`/login`)
 }
 
 </script>
@@ -81,6 +81,7 @@ function handleSignUp() {
         <input v-model="form.retypePassword" type="password" placeholder="Retype your password">
         <span v-if="errors.retypePassword" class="error-text">{{ errors.retypePassword }}</span>
       </div>
+      <span v-if="errors.general" class="error-text">{{ errors.general }}</span>
       <button type="submit">Create</button>
     </form>
     <p>Already have an account?</p>

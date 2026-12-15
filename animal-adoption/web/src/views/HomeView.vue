@@ -43,7 +43,7 @@ const featuredAnimals = computed(() => {
 
       <div v-else-if="store.error" class="state-box error-box">
         <p>⚠️ {{ store.error }}</p>
-        <button type="button" class="state-retry-btn" @click="store.loadAnimals(false, true)">Try Again</button>
+        <button type="button" class="state-retry-btn" @click="store.loadAnimals(true)">Try Again</button>
       </div>
 
       <div v-else-if="featuredAnimals.length === 0" class="state-box">

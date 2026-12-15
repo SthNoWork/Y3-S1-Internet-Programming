@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import AnimalCard from '@/components/AnimalCard.vue';
 import ProfileCard from '@/components/ProfileCard.vue';
-import { ACCOUNTS } from '@/data/accounts';
-import { SPECIES_BY_ID, CATEGORY_NAMES_BY_ID } from '@/data/animals';
 import router from '@/router';
+import type { AnimalMutationPayload } from '@/services/adoptionService';
 import { useAdoptionStore } from '@/stores/adoptionStore';
 import type { Account } from '@/types/account';
 import type { Animal } from '@/types/animal';
@@ -64,27 +63,32 @@ watch(showMapPicker, async (shown) => {
   }
 })
 
-onMounted(() => {
+onMounted(async () => {
+  await store.initAuth()
   if (!store.privateAccount) {
     router.push('/login')
     return
   }
-  store.loadAnimals()
+  Object.assign(editForm, store.privateAccount)
+  await store.loadAnimals()
 })
 
 const editForm = reactive<Partial<Account>>({ ...store.privateAccount })
 const profileErrors = reactive({
   name: '',
   email: '',
-  password: ''
+  password: '',
+  general: ''
 })
 
 watch(isEditing, (editing) => {
   if (editing && store.privateAccount) {
     Object.assign(editForm, store.privateAccount)
+    editForm.password = ''
     profileErrors.name = ''
     profileErrors.email = ''
     profileErrors.password = ''
+    profileErrors.general = ''
   }
 })
 
@@ -92,6 +96,7 @@ function validateProfile(): boolean {
   profileErrors.name = ''
   profileErrors.email = ''
   profileErrors.password = ''
+  profileErrors.general = ''
 
   let isValid = true
   if (!editForm.name?.trim()) {
@@ -103,20 +108,37 @@ function validateProfile(): boolean {
     profileErrors.email = 'Please provide a valid email'
     isValid = false
   }
-  if (!editForm.password || editForm.password.length < 6) {
+  if (editForm.password && editForm.password.length < 6) {
     profileErrors.password = 'Password must be at least 6 characters'
     isValid = false
   }
   return isValid
 }
 
-function saveProfile() {
-  if (!validateProfile()) return
-  if (store.privateAccount) {
-    Object.assign(store.privateAccount, editForm)
-    localStorage.setItem('accounts', JSON.stringify(ACCOUNTS))
+async function saveProfile() {
+  if (!validateProfile() || !store.privateAccount) return
+
+  const payload: Partial<Account> = {
+    name: editForm.name?.trim(),
+    email: editForm.email?.trim(),
+    description: editForm.description?.trim() || undefined,
+    phone: editForm.phone?.trim() || undefined,
+    notes: editForm.notes?.trim() || undefined,
+    profileImageUrl: editForm.profileImageUrl?.trim() || undefined,
+    coverImageUrl: editForm.coverImageUrl?.trim() || undefined,
+    latitude: editForm.latitude,
+    longitude: editForm.longitude,
   }
-  isEditing.value = false
+  if (editForm.password?.trim()) {
+    payload.password = editForm.password
+  }
+
+  try {
+    await store.updateProfile(payload)
+    isEditing.value = false
+  } catch (err) {
+    profileErrors.general = err instanceof Error ? err.message : 'Failed to update profile'
+  }
 }
 
 function createBlankAnimal(): Partial<Animal> {
@@ -143,13 +165,17 @@ const isEditingAnimal = ref(false)
 const animalErrors = reactive({
   name: '',
   birthDate: '',
+  description: '',
   requirement: '',
+  general: '',
 })
 
 function validateAnimal(): boolean {
   animalErrors.name = ''
   animalErrors.birthDate = ''
+  animalErrors.description = ''
   animalErrors.requirement = ''
+  animalErrors.general = ''
 
   let isValid = true
   if (!animalForm.name?.trim()) {
@@ -166,6 +192,10 @@ function validateAnimal(): boolean {
       isValid = false
     }
   }
+  if (!animalForm.description?.trim()) {
+    animalErrors.description = 'Description is required'
+    isValid = false
+  }
   if (!animalForm.requirement?.trim() || animalForm.requirement.length < 5) {
     animalErrors.requirement = 'Please specify requirements (at least 5 characters)'
     isValid = false
@@ -178,7 +208,9 @@ function startEditAnimal(animal: Animal) {
   Object.assign(animalForm, animal)
   animalErrors.name = ''
   animalErrors.birthDate = ''
+  animalErrors.description = ''
   animalErrors.requirement = ''
+  animalErrors.general = ''
 }
 
 function resetAnimalForm() {
@@ -189,39 +221,48 @@ function resetAnimalForm() {
   delete animalForm.accountId
   animalErrors.name = ''
   animalErrors.birthDate = ''
+  animalErrors.description = ''
   animalErrors.requirement = ''
+  animalErrors.general = ''
 }
 
-function saveAnimal() {
+async function saveAnimal() {
   if (!validateAnimal()) return
   if (!store.privateAccount) return
 
-  if (animalForm.id) {
-    const index = store.animals.findIndex((a) => a.id === animalForm.id)
-    const target = store.animals[index]
-    if (target) {
-      Object.assign(target, animalForm)
-    }
-  } else {
-    const newAnimal: Animal = {
-      ...createBlankAnimal(),
-      ...animalForm,
-      id: Date.now(),
-      accountId: store.privateAccount.id,
-      thumbnailUrl: animalForm.thumbnailUrl || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400',
-    } as Animal
-    store.animals.unshift(newAnimal)
+  const payload: AnimalMutationPayload = {
+    name: animalForm.name!.trim(),
+    birthDate: animalForm.birthDate!,
+    gender: (animalForm.gender ?? 'male') as 'male' | 'female',
+    status: (animalForm.status ?? 'available') as 'available' | 'pending' | 'adopted',
+    description: animalForm.description!.trim(),
+    requirement: animalForm.requirement!.trim(),
+    speciesId: Number(animalForm.speciesId ?? 1),
+    thumbnailUrl:
+      animalForm.thumbnailUrl?.trim() ||
+      'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400',
+    imageUrls: animalForm.imageUrls ?? [],
+    categoryIds: animalForm.categoryIds ?? [],
+    isVaccinated: Boolean(animalForm.isVaccinated),
+    isNeutered: Boolean(animalForm.isNeutered),
   }
-  resetAnimalForm()
+
+  try {
+    await store.saveAnimal(payload, animalForm.id)
+    resetAnimalForm()
+  } catch (err) {
+    animalErrors.general = err instanceof Error ? err.message : 'Failed to save animal'
+  }
 }
 
-function deleteAnimal(id: number) {
-  const index = store.animals.findIndex((a) => a.id === id)
-  if (index !== -1) {
-    store.animals.splice(index, 1)
-  }
-  if (animalForm.id === id) {
-    resetAnimalForm()
+async function deleteAnimal(id: number) {
+  try {
+    await store.deleteAnimal(id)
+    if (animalForm.id === id) {
+      resetAnimalForm()
+    }
+  } catch (err) {
+    animalErrors.general = err instanceof Error ? err.message : 'Failed to delete animal'
   }
 }
 </script>
@@ -255,6 +296,7 @@ function deleteAnimal(id: number) {
         <button type="button" @click="toggleMapPicker">{{ showMapPicker ? 'Close Map' : 'Pick on Map' }}</button>
       </div>
       <div v-if="showMapPicker" ref="pickerMapEl" class="picker-map"></div>
+      <span v-if="profileErrors.general" class="error-text">{{ profileErrors.general }}</span>
       <button type="submit">Save</button>
     </form>
 
@@ -282,7 +324,7 @@ function deleteAnimal(id: number) {
 
           <label>Species:</label>
           <select v-model.number="animalForm.speciesId">
-            <option v-for="(name, id) in SPECIES_BY_ID" :key="id" :value="Number(id)">{{ name }}</option>
+            <option v-for="(name, id) in store.speciesById" :key="id" :value="Number(id)">{{ name }}</option>
           </select>
 
           <label>Status:</label>
@@ -294,7 +336,10 @@ function deleteAnimal(id: number) {
         </div>
 
         <input v-model="animalForm.thumbnailUrl" type="url" placeholder="Photo URL">
-        <textarea v-model="animalForm.description" placeholder="Description"></textarea>
+        <div class="field">
+          <textarea v-model="animalForm.description" placeholder="Description"></textarea>
+          <span v-if="animalErrors.description" class="error-text">{{ animalErrors.description }}</span>
+        </div>
         <div class="field">
           <input v-model="animalForm.requirement" type="text" placeholder="Special Requirements (e.g. Needs a yard)">
           <span v-if="animalErrors.requirement" class="error-text">{{ animalErrors.requirement }}</span>
@@ -303,7 +348,7 @@ function deleteAnimal(id: number) {
         <div class="field">
           <label>Categories / Traits:</label>
           <div class="categories-grid">
-            <label v-for="(name, id) in CATEGORY_NAMES_BY_ID" :key="id" class="category-item">
+            <label v-for="(name, id) in store.categoryNamesById" :key="id" class="category-item">
               <input type="checkbox" :value="Number(id)" v-model="animalForm.categoryIds">
               {{ name }}
             </label>
@@ -315,6 +360,7 @@ function deleteAnimal(id: number) {
           <label><input type="checkbox" v-model="animalForm.isNeutered"> Neutered</label>
         </div>
 
+        <span v-if="animalErrors.general" class="error-text">{{ animalErrors.general }}</span>
         <div class="form-buttons">
           <button type="submit">{{ isEditingAnimal ? 'Update Animal' : 'Post Animal' }}</button>
           <button v-if="isEditingAnimal" type="button" @click="resetAnimalForm">Cancel</button>
@@ -330,7 +376,7 @@ function deleteAnimal(id: number) {
 
     <div v-else-if="store.error" class="state-box error-box">
       <p>⚠️ {{ store.error }}</p>
-      <button type="button" class="state-retry-btn" @click="store.loadAnimals(false, true)">Try Again</button>
+      <button type="button" class="state-retry-btn" @click="store.loadAnimals(true)">Try Again</button>
     </div>
 
     <div v-else-if="store.myAnimals.length === 0" class="state-box">

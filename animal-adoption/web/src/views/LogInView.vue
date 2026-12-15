@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ACCOUNTS } from '@/data/accounts';
 import router from '@/router';
 import { useAdoptionStore } from '@/stores/adoptionStore';
 import { reactive } from 'vue';
@@ -35,29 +34,24 @@ function validate(): boolean {
   return isValid
 }
 
-function handleLogIn() {
+async function handleLogIn() {
   if (!validate()) return
 
-  const account = Object.values(ACCOUNTS).find((acc) => {
-    return acc.email === form.email && acc.password === form.password
-  })
-
-  if (account) {
-    store.LOGGED_IN_ACCOUNT_ID = account.id
-    store.privateAccount = account
-    router.push(`/account`)
-  } else {
-    errors.general = 'Invalid email or password'
+  try {
+    await store.login(form.email.trim(), form.password)
+    router.push('/account')
+  } catch (err) {
+    errors.general = err instanceof Error ? err.message : 'Invalid email or password'
   }
 }
 
-function devLogin() {
-  const account = ACCOUNTS[1]
-  if (!account) return
-
-  store.LOGGED_IN_ACCOUNT_ID = 1
-  store.privateAccount = account
-  router.push('/account')
+async function devLogin() {
+  try {
+    await store.login('contact@happypaws.org', 'password123')
+    router.push('/account')
+  } catch (err) {
+    errors.general = err instanceof Error ? err.message : 'Dev login failed'
+  }
 }
 
 </script>

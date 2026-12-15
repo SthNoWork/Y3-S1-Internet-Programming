@@ -4,8 +4,6 @@ import SearchIcon from '@/components/icons/SearchIcon.vue';
 import PawIcon from '@/components/icons/PawIcon.vue';
 import { computed, onMounted, ref } from 'vue'
 import { useAdoptionStore } from '@/stores/adoptionStore'
-import { SPECIES_BY_ID } from '@/data/species'
-import { CATEGORY_NAMES_BY_ID } from '@/data/categories'
 
 const searchQuery = ref('')
 const selectedSpeciesIds = ref<number[]>([])
@@ -110,7 +108,7 @@ const filteredAnimals = computed(() => {
       <div class="filter-group">
         <span class="filter-label">Species:</span>
         <div class="filter-pills">
-          <button v-for="(name, id) in SPECIES_BY_ID" :key="id" type="button" class="filter-pill"
+          <button v-for="(name, id) in store.speciesById" :key="id" type="button" class="filter-pill"
             :class="{ active: selectedSpeciesIds.includes(Number(id)) }" @click="toggleFilter(selectedSpeciesIds, Number(id))">
             {{ name }}
           </button>
@@ -132,7 +130,7 @@ const filteredAnimals = computed(() => {
           </div>
         </div>
         <div class="filter-pills">
-          <button v-for="(name, id) in CATEGORY_NAMES_BY_ID" :key="id" type="button" class="filter-pill"
+          <button v-for="(name, id) in store.categoryNamesById" :key="id" type="button" class="filter-pill"
             :class="{ active: selectedCategoryIds.includes(Number(id)) }" @click="toggleFilter(selectedCategoryIds, Number(id))">
             {{ name }}
           </button>

@@ -14,12 +14,15 @@ const targetId = computed<number | null>(() => {
   return store.privateAccount?.id ?? store.LOGGED_IN_ACCOUNT_ID
 })
 
-onMounted(() => {
+onMounted(async () => {
+  await store.initAuth()
   if (targetId.value) {
-    store.loadAccount(targetId.value)
-    store.loadAnimals()
+    await Promise.all([
+      store.loadAccount(targetId.value),
+      store.loadAnimals(),
+    ])
   } else {
-    router.push(`/signup`)
+    router.push(`/login`)
   }
 })
 

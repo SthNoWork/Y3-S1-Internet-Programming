@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CATEGORY_NAMES_BY_ID, SPECIES_BY_ID } from '@/data/animals';
 import { useAdoptionStore } from '@/stores/adoptionStore';
 import type { Animal } from '@/types/animal';
 import { formatAge } from '@/utils/date';
@@ -22,8 +21,8 @@ const isMyShelter = computed(() => {
 
 const accountUrl = computed(() => {
   return isMyShelter.value ?
-    `account/` :
-    `account/${props.animal.accountId}`
+    `/account` :
+    `/account/${props.animal.accountId}`
 
 })
 
@@ -38,7 +37,7 @@ const accountUrl = computed(() => {
 
       <!-- 🐾 Quick Stats Row -->
       <div class="stats-row">
-        <span>Species ID: {{ SPECIES_BY_ID[animal.speciesId] }} | </span>
+        <span>Species ID: {{ store.speciesById[animal.speciesId] }} | </span>
         <span>{{ formatAge(animal.birthDate) }} | </span>
         <span>{{ animal.gender }}</span>
       </div>
@@ -54,7 +53,7 @@ const accountUrl = computed(() => {
       <!-- 🏷️ Categories Loop -->
       <div class="category-list">
         <span>Categories: </span>
-        <span v-for="id in animal.categoryIds" :key="id" class="category-badge">{{ CATEGORY_NAMES_BY_ID[id] }}</span>
+        <span v-for="id in animal.categoryIds" :key="id" class="category-badge">{{ store.categoryNamesById[id] }}</span>
       </div>
 
       <div class="card-footer">
