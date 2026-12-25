@@ -2,19 +2,111 @@
 import AnimalCard from '@/components/AnimalCard.vue';
 import SearchIcon from '@/components/icons/SearchIcon.vue';
 import PawIcon from '@/components/icons/PawIcon.vue';
-import { computed, onMounted, ref } from 'vue'
 import { useAdoptionStore } from '@/stores/adoptionStore'
+import type { AnimalSearchQuery, AnimalSortField } from '@/types/animal'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { type LocationQueryRaw, useRoute, useRouter } from 'vue-router'
 
-const searchQuery = ref('')
-const selectedSpeciesIds = ref<number[]>([])
-const selectedCategoryIds = ref<number[]>([])
-const matchAllCategories = ref(true)
+const PAGE_SIZE = 10
 
+const route = useRoute()
+const router = useRouter()
 const store = useAdoptionStore()
 
-onMounted(() => {
-  store.loadAnimals()
-})
+function parseIdList(val: unknown): number[] {
+  if (typeof val !== 'string' || !val.trim()) return []
+  return val
+    .split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0)
+}
+
+const searchQuery = ref(typeof route.query.q === 'string' ? route.query.q : '')
+const locationQuery = ref(typeof route.query.location === 'string' ? route.query.location : '')
+const selectedAccountId = ref<number | undefined>(
+  typeof route.query.accountId === 'string' && Number(route.query.accountId) > 0
+    ? Number(route.query.accountId)
+    : undefined,
+)
+const selectedSpeciesIds = ref<number[]>(parseIdList(route.query.speciesIds))
+const selectedCategoryIds = ref<number[]>(parseIdList(route.query.categoryIds))
+const matchAllCategories = ref(route.query.matchAll !== 'false')
+const sortOption = ref<string>(
+  typeof route.query.sort === 'string' && typeof route.query.order === 'string'
+    ? `${route.query.sort}:${route.query.order}`
+    : 'id:desc',
+)
+const currentPage = ref(
+  typeof route.query.page === 'string' && Number(route.query.page) >= 1
+    ? Math.floor(Number(route.query.page))
+    : 1,
+)
+
+let debounceTimer: ReturnType<typeof setTimeout> | null = null
+
+function parseSortOption(option: string): { sort: AnimalSortField; order: 'asc' | 'desc' } {
+  const [rawSort, rawOrder] = option.split(':')
+  const sort: AnimalSortField =
+    rawSort === 'name' || rawSort === 'birthDate' ? rawSort : 'id'
+  const order: 'asc' | 'desc' = rawOrder === 'asc' ? 'asc' : 'desc'
+  return { sort, order }
+}
+
+function buildSearchPayload(): AnimalSearchQuery {
+  const { sort, order } = parseSortOption(sortOption.value)
+  return {
+    q: searchQuery.value.trim() || undefined,
+    location: locationQuery.value.trim() || undefined,
+    accountId: selectedAccountId.value,
+    speciesIds: selectedSpeciesIds.value.length > 0 ? [...selectedSpeciesIds.value] : undefined,
+    categoryIds: selectedCategoryIds.value.length > 0 ? [...selectedCategoryIds.value] : undefined,
+    matchAllCategories: matchAllCategories.value,
+    sort,
+    order,
+    page: currentPage.value,
+    pageSize: PAGE_SIZE,
+  }
+}
+
+function syncUrlQuery() {
+  const nextQuery: LocationQueryRaw = {}
+  const q = searchQuery.value.trim()
+  if (q) nextQuery.q = q
+
+  const loc = locationQuery.value.trim()
+  if (loc) nextQuery.location = loc
+
+  if (selectedAccountId.value !== undefined) nextQuery.accountId = String(selectedAccountId.value)
+  if (selectedSpeciesIds.value.length > 0) nextQuery.speciesIds = selectedSpeciesIds.value.join(',')
+  if (selectedCategoryIds.value.length > 0) nextQuery.categoryIds = selectedCategoryIds.value.join(',')
+  if (!matchAllCategories.value) nextQuery.matchAll = 'false'
+
+  const { sort, order } = parseSortOption(sortOption.value)
+  if (sort !== 'id' || order !== 'desc') {
+    nextQuery.sort = sort
+    nextQuery.order = order
+  }
+  if (currentPage.value > 1) nextQuery.page = String(currentPage.value)
+
+  void router.replace({ query: nextQuery })
+}
+
+async function triggerSearch(syncUrl = true) {
+  if (debounceTimer) {
+    clearTimeout(debounceTimer)
+    debounceTimer = null
+  }
+  if (syncUrl) syncUrlQuery()
+  await store.fetchAnimalsPage(buildSearchPayload())
+}
+
+function scheduleTextSearch() {
+  currentPage.value = 1
+  if (debounceTimer) clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    void triggerSearch()
+  }, 250)
+}
 
 function toggleFilter(list: number[], id: number) {
   const index = list.indexOf(id)
@@ -23,49 +115,68 @@ function toggleFilter(list: number[], id: number) {
   } else {
     list.splice(index, 1)
   }
+  currentPage.value = 1
+  void triggerSearch()
+}
+
+function setMatchAll(value: boolean) {
+  matchAllCategories.value = value
+  currentPage.value = 1
+  void triggerSearch()
+}
+
+function onAccountChange(event: Event) {
+  const value = (event.target as HTMLSelectElement).value
+  selectedAccountId.value = value ? Number(value) : undefined
+  currentPage.value = 1
+  void triggerSearch()
+}
+
+function onSortChange() {
+  currentPage.value = 1
+  void triggerSearch()
+}
+
+function goToPage(page: number) {
+  if (page < 1 || page > totalPages.value || page === currentPage.value) return
+  currentPage.value = page
+  void triggerSearch()
 }
 
 function clearAllFilters() {
   searchQuery.value = ''
+  locationQuery.value = ''
+  selectedAccountId.value = undefined
   selectedSpeciesIds.value = []
   selectedCategoryIds.value = []
+  matchAllCategories.value = true
+  sortOption.value = 'id:desc'
+  currentPage.value = 1
+  void triggerSearch()
 }
 
 const hasActiveFilters = computed(() => {
   return (
     searchQuery.value.trim().length > 0 ||
+    locationQuery.value.trim().length > 0 ||
+    selectedAccountId.value !== undefined ||
     selectedSpeciesIds.value.length > 0 ||
-    selectedCategoryIds.value.length > 0
+    selectedCategoryIds.value.length > 0 ||
+    sortOption.value !== 'id:desc'
   )
 })
 
-const filteredAnimals = computed(() => {
-  return store.animals.filter((animal) => {
-    // 1. Search name
-    const matchesName = animal.name.toLowerCase().includes(searchQuery.value.toLowerCase())
-    if (!matchesName) return false
+const totalPages = computed(() => {
+  return Math.max(1, Math.ceil(store.searchPage.total / store.searchPage.pageSize))
+})
 
-    // 2. Species multi-select
-    if (
-      selectedSpeciesIds.value.length > 0 &&
-      !selectedSpeciesIds.value.includes(animal.speciesId)
-    ) {
-      return false
-    }
+onMounted(() => {
+  void store.loadAccounts()
+  void triggerSearch(false)
+})
 
-    // 3. Category multi-select
-    // matchAllCategories = true (Hard filter: must have ALL selected categories)
-    // matchAllCategories = false (Soft filter: must have AT LEAST ONE selected category)
-    if (selectedCategoryIds.value.length > 0) {
-      const matchesCategory = matchAllCategories.value
-        ? selectedCategoryIds.value.every((id) => animal.categoryIds.includes(id))
-        : selectedCategoryIds.value.some((id) => animal.categoryIds.includes(id))
-
-      if (!matchesCategory) return false
-    }
-
-    return true
-  })
+onUnmounted(() => {
+  if (debounceTimer) clearTimeout(debounceTimer)
 })
 </script>
 
@@ -91,20 +202,49 @@ const filteredAnimals = computed(() => {
     <div class="search-section">
       <div class="search-bar-container">
         <SearchIcon class="search-icon" />
-        <input class="search-input" v-model="searchQuery" type="text"
+        <input class="search-input" v-model="searchQuery" type="text" @input="scheduleTextSearch"
           placeholder="Search by animal name (e.g. Bella, Max, Luna)..." />
-        <button v-if="searchQuery" type="button" class="clear-btn" @click="searchQuery = ''" aria-label="Clear search">
+        <button v-if="searchQuery" type="button" class="clear-btn" @click="searchQuery = ''; currentPage = 1; triggerSearch()" aria-label="Clear search">
           ✕
         </button>
       </div>
       <div class="search-stats">
-        <span>Showing <strong>{{ filteredAnimals.length }}</strong> {{ filteredAnimals.length === 1 ? 'pet' : 'pets'
-        }}</span>
+        <span>Showing <strong>{{ store.searchPage.items.length }}</strong> of <strong>{{ store.searchPage.total }}</strong> {{ store.searchPage.total === 1 ? 'pet' : 'pets' }}</span>
       </div>
     </div>
 
     <!-- Multi-select Filter Bar -->
     <div class="filters-container">
+      <div class="filter-row-controls">
+        <div class="control-group">
+          <label class="filter-label" for="location-filter">Location / Shelter:</label>
+          <input
+            id="location-filter"
+            v-model="locationQuery"
+            type="text"
+            class="control-input"
+            placeholder="Filter by shelter or location..."
+            @input="scheduleTextSearch"
+          />
+        </div>
+        <div class="control-group">
+          <label class="filter-label" for="shelter-select">Shelter:</label>
+          <select id="shelter-select" class="control-select" :value="selectedAccountId ?? ''" @change="onAccountChange">
+            <option value="">All Shelters</option>
+            <option v-for="acc in store.accounts" :key="acc.id" :value="acc.id">{{ acc.name }}</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="filter-label" for="sort-select">Sort:</label>
+          <select id="sort-select" v-model="sortOption" class="control-select" @change="onSortChange">
+            <option value="id:desc">Newest First</option>
+            <option value="id:asc">Oldest First</option>
+            <option value="name:asc">Name (A–Z)</option>
+            <option value="birthDate:desc">Youngest First</option>
+          </select>
+        </div>
+      </div>
+
       <div class="filter-group">
         <span class="filter-label">Species:</span>
         <div class="filter-pills">
@@ -120,11 +260,11 @@ const filteredAnimals = computed(() => {
           <span class="filter-label">Categories:</span>
           <div class="filter-mode-toggle" title="Choose filter behavior">
             <button type="button" class="mode-btn" :class="{ active: matchAllCategories }"
-              @click="matchAllCategories = true">
+              @click="setMatchAll(true)">
               Match All
             </button>
             <button type="button" class="mode-btn" :class="{ active: !matchAllCategories }"
-              @click="matchAllCategories = false">
+              @click="setMatchAll(false)">
               Match Any
             </button>
           </div>
@@ -142,23 +282,33 @@ const filteredAnimals = computed(() => {
       </button>
     </div>
 
-    <div v-if="store.loading" class="state-box">
+    <div v-if="store.searchLoading" class="state-box">
       <p>Loading animals from shelters...</p>
     </div>
 
-    <div v-else-if="store.error" class="state-box error-box">
-      <p>{{ store.error }}</p>
-      <button @click="store.loadAnimals()">Try Again</button>
+    <div v-else-if="store.searchError" class="state-box error-box">
+      <p>{{ store.searchError }}</p>
+      <button type="button" @click="triggerSearch(false)">Try Again</button>
     </div>
 
-    <div v-else-if="filteredAnimals.length === 0" class="state-box empty-box">
+    <div v-else-if="store.searchPage.items.length === 0" class="state-box empty-box">
       <p>No animals matched your search criteria.</p>
-      <button v-if="hasActiveFilters" @click="clearAllFilters" class="reset-btn">Clear All Filters</button>
+      <button v-if="hasActiveFilters" type="button" @click="clearAllFilters" class="reset-btn">Clear All Filters</button>
     </div>
 
     <div v-else class="animal-grid">
-      <AnimalCard v-for="x in filteredAnimals" :key="x.id" :animal="x" />
+      <AnimalCard v-for="x in store.searchPage.items" :key="x.id" :animal="x" />
     </div>
+
+    <nav v-if="store.searchPage.total > 0" class="pagination-bar" aria-label="Pagination">
+      <button type="button" class="page-btn" :disabled="store.searchPage.page <= 1" @click="goToPage(store.searchPage.page - 1)">
+        Previous
+      </button>
+      <span class="page-info">Page {{ store.searchPage.page }} of {{ totalPages }}</span>
+      <button type="button" class="page-btn" :disabled="store.searchPage.page >= totalPages" @click="goToPage(store.searchPage.page + 1)">
+        Next
+      </button>
+    </nav>
   </main>
 </template>
 
@@ -449,6 +599,60 @@ const filteredAnimals = computed(() => {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.5rem;
   align-content: start;
+}
+
+.filter-row-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  min-width: 180px;
+}
+
+.control-input,
+.control-select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  background-color: #ffffff;
+  color: #1f2937;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.page-btn {
+  background-color: #ffffff;
+  color: #431407;
+  border: 1px solid #d1d5db;
+  padding: 0.45rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page-info {
+  font-size: 0.9rem;
+  color: #4b5563;
+  font-weight: 500;
 }
 
 @media (max-width: 768px) {

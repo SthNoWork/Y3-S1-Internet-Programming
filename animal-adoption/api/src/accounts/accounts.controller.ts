@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -19,6 +20,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { AccountsService } from './accounts.service.js';
 import { CreateAccountDto } from './dto/create-account.dto.js';
+import { ListAccountsQuery } from './dto/list-accounts.query.js';
 import { UpdateAccountDto } from './dto/update-account.dto.js';
 
 @ApiTags('accounts')
@@ -27,8 +29,8 @@ export class AccountsController {
   constructor(private readonly accountsService: AccountsService) {}
 
   @Get()
-  findAll() {
-    return this.accountsService.findAll();
+  findAll(@Query() query: ListAccountsQuery) {
+    return this.accountsService.findAll(query);
   }
 
   @Get(':id')

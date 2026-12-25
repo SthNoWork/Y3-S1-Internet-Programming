@@ -8,8 +8,10 @@ const adminUser: AuthUser = { id: 9, email: 'admin@a.com', role: 'ADMIN' };
 
 function makePrisma() {
   return {
+    $transaction: vi.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
     animal: {
       findMany: vi.fn(),
+      count: vi.fn(),
       findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -27,25 +29,73 @@ describe('AnimalsService', () => {
     service = new AnimalsService(prisma as any);
   });
 
-  it('findAll builds filters from the query', async () => {
-    prisma.animal.findMany.mockResolvedValue([]);
-    await service.findAll({
-      q: ' bella ',
-      speciesId: 1,
-      status: 'available',
-      categoryId: 4,
+  it('findAll without filters returns a newest-first page of 10 with total', async () => {
+    prisma.animal.findMany.mockResolvedValue([{ id: 2 }, { id: 1 }]);
+    prisma.animal.count.mockResolvedValue(2);
+
+    const result = await service.findAll();
+
+    expect(result).toEqual({
+      items: [{ id: 2 }, { id: 1 }],
+      total: 2,
+      page: 1,
+      pageSize: 10,
     });
-    const { where } = prisma.animal.findMany.mock.calls[0]![0];
-    expect(where.OR).toHaveLength(4);
-    expect(where.speciesId).toBe(1);
-    expect(where.status).toBe('available');
-    expect(where.categories).toEqual({ some: { id: 4 } });
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    const arg = prisma.animal.findMany.mock.calls[0]![0];
+    expect(arg.where).toEqual({});
+    expect(arg.orderBy).toEqual([{ id: 'desc' }]);
+    expect(arg.skip).toBe(0);
+    expect(arg.take).toBe(10);
   });
 
-  it('findAll without filters uses an empty where', async () => {
+  it('findAll builds composed filters, pagination, and tie-breaker sorting', async () => {
     prisma.animal.findMany.mockResolvedValue([]);
-    await service.findAll();
-    expect(prisma.animal.findMany.mock.calls[0]![0].where).toEqual({});
+    prisma.animal.count.mockResolvedValue(0);
+
+    await service.findAll({
+      q: ' bella ',
+      location: ' happy ',
+      speciesIds: '1,2',
+      categoryIds: '1,4',
+      matchAllCategories: 'true',
+      status: 'available',
+      accountId: 3,
+      sort: 'name',
+      order: 'asc',
+      page: 2,
+      pageSize: 5,
+    });
+
+    const arg = prisma.animal.findMany.mock.calls[0]![0];
+    expect(arg.skip).toBe(5);
+    expect(arg.take).toBe(5);
+    expect(arg.orderBy).toEqual([{ name: 'asc' }, { id: 'asc' }]);
+    expect(arg.where.AND).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ speciesId: { in: [1, 2] } }),
+        { categories: { some: { id: 1 } } },
+        { categories: { some: { id: 4 } } },
+        { status: 'available' },
+        { accountId: 3 },
+      ]),
+    );
+    expect(prisma.animal.count).toHaveBeenCalledWith({ where: arg.where });
+  });
+
+  it('findAll uses OR category matching when matchAllCategories is false', async () => {
+    prisma.animal.findMany.mockResolvedValue([]);
+    prisma.animal.count.mockResolvedValue(0);
+
+    await service.findAll({
+      categoryIds: '1,4',
+      matchAllCategories: 'false',
+    });
+
+    const arg = prisma.animal.findMany.mock.calls[0]![0];
+    expect(arg.where).toEqual({
+      categories: { some: { id: { in: [1, 4] } } },
+    });
   });
 
   it('findOne throws NotFoundException when missing', async () => {

@@ -1,73 +1,93 @@
-# animal-adoption
+# Paw Finder — Animal Adoption Platform
 
-This template should help get you started developing with Vue 3 in Vite.
+Full-stack animal adoption platform built with **Vue 3**, **Pinia**, **Leaflet**, **NestJS 12**, **Prisma**, and **PostgreSQL**. Visitors can browse, search, filter, and locate pets on an interactive shelter map without logging in. Shelters manage their profile, coordinates, and listings; admins manage categories and moderate accounts.
 
-## Recommended IDE Setup
+## Features
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- **Public Discovery:** Featured animals (`/home`), interactive Leaflet shelter map (`/map`), shelter profile pages (`/account/:id`).
+- **M4 Stretch Feature — Server-Side Search, Filtering & Pagination (`/search`):**
+  - Search by name, description, species, tag, or shelter.
+  - Filter by multi-select species, multi-select categories (`Match All` / `Match Any`), shelter dropdown, and location/shelter text.
+  - Sort by newest first (default), oldest first, name (A–Z), or youngest first.
+  - Server-side pagination (`10` per page) returning `{ items, total, page, pageSize }`.
+  - Debounced text inputs (`250 ms`), URL query sync, and stale-response cancellation in Pinia.
+- **Auth, Roles & Ownership:** JWT Bearer auth (`bcryptjs` hashing), `USER` vs `ADMIN` roles, strict ownership checks (`401`/`403`).
+- **Shelter / Admin Dashboard (`/manage`):** Profile editing with Leaflet coordinate picker, animal CRUD, and admin tag management.
+- **Reliability & API Docs:** Startup `.env` validation (`@nestjs/config`), unified `{ statusCode, message[], error }` error format, and OpenAPI/Swagger UI.
 
-## Recommended Browser Setup
+## API Documentation
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- **Swagger UI:** [`http://localhost:3000/docs`](http://localhost:3000/docs) *(also mounted at [`/api/docs`](http://localhost:3000/api/docs))*
+- **OpenAPI JSON:** `http://localhost:3000/docs-json`
+- **API Contract:** [`docs/api.md`](docs/api.md)
 
-## Type Support for `.vue` Imports in TS
+## Quick Start
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+1. **Copy environment variables** from [`.env.example`](.env.example) into:
+   - `./.env` (Section 1: Docker / PostgreSQL)
+   - `./api/.env` (Section 2: NestJS API)
+   - `./web/.env` (Section 3: Vue frontend)
+2. **Start PostgreSQL:**
+   ```powershell
+   docker compose up -d
+   ```
+3. **Install dependencies, migrate, and seed:**
+   ```powershell
+   cd api
+   npm install
+   npx prisma migrate dev
+   npx prisma db seed
 
-## Customize configuration
+   cd ../web
+   npm install
+   ```
+4. **Run the full stack:**
+   ```powershell
+   cd ..
+   .\start-dev.ps1
+   ```
+   - Frontend: `http://localhost:5173`
+   - API: `http://localhost:3000`
+   - Swagger: `http://localhost:3000/docs`
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Environment Variables
 
-## Project Setup
+See [`.env.example`](.env.example) for the complete template. Do not commit `.env` files.
 
-```sh
-npm install
+| Scope | Variable | Description |
+| :--- | :--- | :--- |
+| Root (`.env`) | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`, `API_URL` | PostgreSQL container config |
+| API (`api/.env`) | `PORT`, `NODE_ENV`, `DATABASE_URL`, `FRONTEND_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` | Validated at startup (`api/src/config/env.validation.ts`; `JWT_SECRET` min 12 chars) |
+| Web (`web/.env`) | `VITE_PORT`, `VITE_API_URL` | Vite dev port and API base URL |
+
+## Seeded Test Accounts
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Shelter (`USER`)** | `contact@happypaws.org` | `password123` |
+| **Admin (`ADMIN`)** | `admin@pawfinder.org` | `admin123` |
+
+## Testing, Linting & Building
+
+```powershell
+# Backend (api/)
+cd api
+npm test          # Unit tests (Vitest)
+npm run test:e2e  # HTTP E2E tests (Supertest + in-memory Prisma double)
+npm run lint      # oxlint --type-aware
+npm run build     # nest build
+
+# Frontend (web/)
+cd ../web
+npx vitest run    # Unit tests (Vitest)
+npm run lint      # oxlint + eslint
+npm run build     # vue-tsc + vite build
+npm run test:e2e  # Playwright full-stack E2E (requires running API + DB + web)
 ```
 
-### Compile and Hot-Reload for Development
+## Milestone Docs
 
-```sh
-npm run dev
-```
-
-### Type-Check, Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
-npx playwright install
-
-# When testing on CI, must build the project first
-npm run build
-
-# Runs the end-to-end tests
-npm run test:e2e
-# Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
-# Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
-# Runs the tests in debug mode
-npm run test:e2e -- --debug
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+- [`docs/api.md`](docs/api.md) — API contract & pagination parameters
+- [`docs/erd.md`](docs/erd.md) — Entity-relationship diagram
+- [`docs/M3_EXPLANATION.md`](docs/M3_EXPLANATION.md) — Auth, roles, ownership & security audit
+- [`docs/M4_EXPLANATION.md`](docs/M4_EXPLANATION.md) — M4 checklist, pagination deep dive & oral defence notes

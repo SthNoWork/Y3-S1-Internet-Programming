@@ -5,7 +5,7 @@ import {
   setStoredToken,
 } from '@/services/adoptionService'
 import type { Account } from '@/types/account'
-import type { Animal } from '@/types/animal'
+import type { Animal, AnimalSearchQuery, Page } from '@/types/animal'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
@@ -14,6 +14,16 @@ export const useAdoptionStore = defineStore(`adoption`, () => {
   const accounts = ref<Account[]>([])
   const publicAccount = ref<Account | null>(null)
   const currentAccountId = ref<number | null>(null)
+
+  const searchPage = ref<Page<Animal>>({
+    items: [],
+    total: 0,
+    page: 1,
+    pageSize: 10,
+  })
+  const searchLoading = ref(false)
+  const searchError = ref<string | null>(null)
+  let latestSearchRequest = 0
 
   const token = ref<string | null>(getStoredToken())
   const privateAccount = ref<Account | null>(null)
@@ -85,6 +95,34 @@ export const useAdoptionStore = defineStore(`adoption`, () => {
     ])
     speciesById.value = Object.fromEntries(species.map((s) => [s.id, s.name]))
     categoryNamesById.value = Object.fromEntries(categories.map((c) => [c.id, c.name]))
+  }
+
+  async function fetchAnimalsPage(query: AnimalSearchQuery = {}) {
+    const requestId = ++latestSearchRequest
+    searchLoading.value = true
+    searchError.value = null
+
+    try {
+      const [page] = await Promise.all([
+        adoptionService.getAnimalsPage({ page: 1, pageSize: 10, ...query }),
+        loadLookups(),
+      ])
+      if (requestId !== latestSearchRequest) return
+      searchPage.value = page
+    } catch (err) {
+      if (requestId !== latestSearchRequest) return
+      searchError.value = err instanceof Error ? err.message : 'Failed to search animals'
+      searchPage.value = {
+        items: [],
+        total: 0,
+        page: query.page ?? 1,
+        pageSize: query.pageSize ?? 10,
+      }
+    } finally {
+      if (requestId === latestSearchRequest) {
+        searchLoading.value = false
+      }
+    }
   }
 
   async function loadAnimals(forceReload = false) {
@@ -194,6 +232,9 @@ export const useAdoptionStore = defineStore(`adoption`, () => {
     accounts,
     publicAccount,
     privateAccount,
+    searchPage,
+    searchLoading,
+    searchError,
     token,
     isAuthenticated,
     isAdmin,
@@ -208,6 +249,7 @@ export const useAdoptionStore = defineStore(`adoption`, () => {
     register,
     logout,
     loadLookups,
+    fetchAnimalsPage,
     loadAnimals,
     loadAccounts,
     loadAccount,

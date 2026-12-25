@@ -1,19 +1,32 @@
 import type { Account } from '@/types/account'
-import type { Animal } from '@/types/animal'
+import type { Animal, AnimalSearchQuery, Page } from '@/types/animal'
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '')
 const TOKEN_KEY = 'pawfinder_token'
 
+let memoryToken: string | null = null
+
+function hasLocalStorage(): boolean {
+  return typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function'
+}
+
 export function getStoredToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY)
+  if (hasLocalStorage()) {
+    return localStorage.getItem(TOKEN_KEY)
+  }
+  return memoryToken
 }
 
 export function setStoredToken(token: string | null): void {
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token)
-  } else {
-    localStorage.removeItem(TOKEN_KEY)
+  if (hasLocalStorage()) {
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token)
+    } else {
+      localStorage.removeItem(TOKEN_KEY)
+    }
+    return
   }
+  memoryToken = token
 }
 
 interface LookupItem {
@@ -46,6 +59,42 @@ export interface AnimalMutationPayload {
   categoryIds?: number[]
   isVaccinated?: boolean
   isNeutered?: boolean
+}
+
+export function toAnimalQueryParams(params: AnimalSearchQuery = {}): string {
+  const sp = new URLSearchParams()
+  const q = params.q?.trim()
+  if (q) sp.set('q', q)
+
+  const location = params.location?.trim()
+  if (location) sp.set('location', location)
+
+  if (params.speciesId !== undefined) sp.set('speciesId', String(params.speciesId))
+  if (params.speciesIds && params.speciesIds.length > 0) {
+    sp.set('speciesIds', params.speciesIds.join(','))
+  }
+
+  if (params.categoryId !== undefined) sp.set('categoryId', String(params.categoryId))
+  if (params.categoryIds && params.categoryIds.length > 0) {
+    sp.set('categoryIds', params.categoryIds.join(','))
+    if (params.matchAllCategories === false) {
+      sp.set('matchAllCategories', 'false')
+    } else if (params.matchAllCategories === true) {
+      sp.set('matchAllCategories', 'true')
+    }
+  } else if (params.matchAllCategories === false) {
+    sp.set('matchAllCategories', 'false')
+  }
+
+  if (params.accountId !== undefined) sp.set('accountId', String(params.accountId))
+  if (params.status) sp.set('status', params.status)
+  if (params.sort) sp.set('sort', params.sort)
+  if (params.order) sp.set('order', params.order)
+  if (params.page !== undefined) sp.set('page', String(params.page))
+  if (params.pageSize !== undefined) sp.set('pageSize', String(params.pageSize))
+
+  const qs = sp.toString()
+  return qs ? `?${qs}` : ''
 }
 
 function normalizeAnimal(raw: ApiAnimal): Animal {
@@ -121,10 +170,17 @@ export const adoptionService = {
     return request<Account>('/auth/me', {}, true)
   },
 
-  async getAnimals(params?: { q?: string }): Promise<Animal[]> {
-    const query = params?.q?.trim() ? `?q=${encodeURIComponent(params.q.trim())}` : ''
-    const list = await request<ApiAnimal[]>(`/animals${query}`)
-    return list.map(normalizeAnimal)
+  async getAnimalsPage(params: AnimalSearchQuery = {}): Promise<Page<Animal>> {
+    const page = await request<Page<ApiAnimal>>(`/animals${toAnimalQueryParams(params)}`)
+    return {
+      ...page,
+      items: page.items.map(normalizeAnimal),
+    }
+  },
+
+  async getAnimals(params: AnimalSearchQuery = {}): Promise<Animal[]> {
+    const page = await this.getAnimalsPage({ pageSize: 50, ...params })
+    return page.items
   },
 
   async createAnimal(payload: AnimalMutationPayload): Promise<Animal> {
@@ -149,8 +205,19 @@ export const adoptionService = {
     return request<void>(`/animals/${id}`, { method: 'DELETE' }, true)
   },
 
-  getAccounts(): Promise<Account[]> {
-    return request<Account[]>('/accounts')
+  async getAccountsPage(params: { q?: string; page?: number; pageSize?: number } = {}): Promise<Page<Account>> {
+    const sp = new URLSearchParams()
+    const q = params.q?.trim()
+    if (q) sp.set('q', q)
+    if (params.page !== undefined) sp.set('page', String(params.page))
+    if (params.pageSize !== undefined) sp.set('pageSize', String(params.pageSize))
+    const qs = sp.toString()
+    return request<Page<Account>>(`/accounts${qs ? `?${qs}` : ''}`)
+  },
+
+  async getAccounts(): Promise<Account[]> {
+    const page = await this.getAccountsPage({ pageSize: 50 })
+    return page.items
   },
 
   async getAccountById(accountId: number): Promise<Account | null> {

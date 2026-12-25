@@ -3,10 +3,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import type { AuthUser } from '../auth/auth.types.js';
+import type { Page } from '../common/page.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAccountDto } from './dto/create-account.dto.js';
+import type { ListAccountsQuery } from './dto/list-accounts.query.js';
 import { UpdateAccountDto } from './dto/update-account.dto.js';
 
 // Explicit allow-list: `password` is intentionally never selected.
@@ -35,11 +38,32 @@ const ACCOUNT_WITH_ANIMALS_SELECT = {
 export class AccountsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
-    return this.prisma.account.findMany({
-      select: ACCOUNT_WITH_ANIMALS_SELECT,
-      orderBy: { id: 'asc' },
-    });
+  async findAll(query: ListAccountsQuery = {}): Promise<Page<any>> {
+    const q = query.q?.trim();
+    const where: Prisma.AccountWhereInput = q
+      ? {
+          OR: [
+            { name: { contains: q, mode: 'insensitive' } },
+            { description: { contains: q, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 10;
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.account.findMany({
+        where,
+        select: ACCOUNT_WITH_ANIMALS_SELECT,
+        orderBy: { id: 'asc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.account.count({ where }),
+    ]);
+
+    return { items, total, page, pageSize };
   }
 
   async findOne(id: number) {

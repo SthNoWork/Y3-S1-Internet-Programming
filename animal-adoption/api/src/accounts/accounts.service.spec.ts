@@ -9,8 +9,10 @@ const adminUser: AuthUser = { id: 9, email: 'admin@a.com', role: 'ADMIN' };
 
 function makePrisma() {
   return {
+    $transaction: vi.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
     account: {
       findMany: vi.fn(),
+      count: vi.fn(),
       findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -28,13 +30,25 @@ describe('AccountsService', () => {
     service = new AccountsService(prisma as any);
   });
 
-  it('never selects the password field', async () => {
-    prisma.account.findMany.mockResolvedValue([]);
-    await service.findAll();
+  it('returns a paginated response and never selects the password field', async () => {
+    prisma.account.findMany.mockResolvedValue([{ id: 1, name: 'Happy Paws' }]);
+    prisma.account.count.mockResolvedValue(1);
+
+    const result = await service.findAll({ q: 'happy', page: 2, pageSize: 5 });
+
+    expect(result).toEqual({
+      items: [{ id: 1, name: 'Happy Paws' }],
+      total: 1,
+      page: 2,
+      pageSize: 5,
+    });
     const arg = prisma.account.findMany.mock.calls[0]![0];
     expect(arg.select.password).toBeUndefined();
     expect(arg.select.email).toBe(true);
     expect(arg.select.role).toBe(true);
+    expect(arg.skip).toBe(5);
+    expect(arg.take).toBe(5);
+    expect(arg.where.OR).toHaveLength(2);
   });
 
   it('findOne throws NotFoundException when missing', async () => {

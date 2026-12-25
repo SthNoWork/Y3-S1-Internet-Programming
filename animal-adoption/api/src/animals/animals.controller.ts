@@ -12,12 +12,13 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { AnimalsService } from './animals.service.js';
 import { CreateAnimalDto } from './dto/create-animal.dto.js';
+import { ListAnimalsQuery } from './dto/list-animals.query.js';
 import { UpdateAnimalDto } from './dto/update-animal.dto.js';
 
 @ApiTags('animals')
@@ -26,28 +27,8 @@ export class AnimalsController {
   constructor(private readonly animalsService: AnimalsService) {}
 
   @Get()
-  @ApiQuery({ name: 'q', required: false })
-  @ApiQuery({ name: 'speciesId', required: false, type: Number })
-  @ApiQuery({ name: 'status', required: false })
-  @ApiQuery({ name: 'categoryId', required: false, type: Number })
-  @ApiQuery({ name: 'accountId', required: false, type: Number })
-  findAll(
-    @Query('q') q?: string,
-    @Query('speciesId', new ParseIntPipe({ optional: true }))
-    speciesId?: number,
-    @Query('status') status?: string,
-    @Query('categoryId', new ParseIntPipe({ optional: true }))
-    categoryId?: number,
-    @Query('accountId', new ParseIntPipe({ optional: true }))
-    accountId?: number,
-  ) {
-    return this.animalsService.findAll({
-      q,
-      speciesId,
-      status,
-      categoryId,
-      accountId,
-    });
+  findAll(@Query() query: ListAnimalsQuery) {
+    return this.animalsService.findAll(query);
   }
 
   @Get(':id')
